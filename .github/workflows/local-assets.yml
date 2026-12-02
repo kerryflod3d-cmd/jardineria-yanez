@@ -1,0 +1,54 @@
+name: Candidato de recursos locales
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/local-assets.yml'
+      - 'tools/local-assets-candidate.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+      - name: Resolver fuentes y cartografía local
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact @fontsource/inter@5 @fontsource/cormorant-garamond@5 leaflet@1.9.4
+          npm ci
+          npm audit --audit-level=low
+          node tools/local-assets-candidate.mjs
+          npm run qa
+      - name: Instalar navegador
+        run: |
+          npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
+          ln -s /tmp/jy-qa/node_modules/playwright node_modules/playwright
+          /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Probar sitio y proveedores reales
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory dist > /tmp/jy-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4321/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/browser-qa.mjs
+          node tools/live-integrations-qa.mjs
+          node --input-type=module -e 'import {readFileSync} from "node:fs";const r=JSON.parse(readFileSync("qa-artifacts/live-integrations.json","utf8"));if(r.results.some(x=>x.status!=="PASS")||r.errors.length)process.exit(1);'
+      - name: Exportar candidato validado
+        run: |
+          mkdir -p qa-local
+          cp package.json package-lock.json src/layouts/CinematicPage.astro src/components/cinematic/Coverage.astro qa-local/
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";for(const f of ["package.json","package-lock.json","src/layouts/CinematicPage.astro","src/components/cinematic/Coverage.astro"]){const s=readFileSync(f,"utf8");console.log("JY_LOCAL_HASH "+f+" "+createHash("sha256").update(s).digest("hex"));for(let i=0;i<s.length;i+=4000)console.log("JY_LOCAL_CHUNK "+f+" "+(i/4000)+" "+JSON.stringify(s.slice(i,i+4000)));console.log("JY_LOCAL_END "+f+" "+Math.ceil(s.length/4000));}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jy-local-assets
+          path: |
+            qa-local/
+            qa-artifacts/
+          retention-days: 7
