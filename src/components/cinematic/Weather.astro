@@ -1,0 +1,60 @@
+---
+import { weatherLocations } from '../../data/weather.mjs';
+---
+<div class="weather" aria-label="Pronósticos meteorológicos locales">
+ <span class="weather-title">Clima local</span>
+ <div class="weather-window"><div class="weather-track">
+ {Array.from({length:2},(_,i)=><div class="weather-group" aria-hidden={i===1?'true':undefined}>{weatherLocations.map(place=><span data-weather={place.id}>{place.name} <b data-forecast>—</b></span>)}</div>)}
+ </div></div>
+ <a class="provider" href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a><button type="button" class="weather-pause" aria-label="Pausar movimiento del clima" aria-pressed="false">Ⅱ</button>
+</div>
+<script>
+  import { weatherLocations, WEATHER_CACHE_MS, parseForecast } from '../../data/weather.mjs';
+  const prefix = 'jy_weather_';
+  function setForecast(id: string, value: { temperature: number; symbol: string } | null) {
+    document.querySelectorAll<HTMLElement>(`[data-weather="${id}"] [data-forecast]`).forEach((slot) => {
+      slot.textContent = value ? `${value.temperature}°C ${value.symbol}` : '—';
+      slot.setAttribute('aria-label', value ? `${value.temperature} grados Celsius, pronóstico meteorológico` : 'Pronóstico no disponible');
+    });
+  }
+  async function loadPlace(place: typeof weatherLocations[number]) {
+    const key = prefix + place.id;
+    try {
+      const previous = JSON.parse(localStorage.getItem(key) || 'null');
+      if (previous && Date.now() - previous.timestamp < WEATHER_CACHE_MS) {
+        setForecast(place.id, previous.data);
+        return;
+      }
+    } catch { /* Se consulta el dato si el almacenamiento está restringido. */ }
+    try {
+      const url = new URL('https://api.met.no/weatherapi/locationforecast/2.0/compact');
+      url.searchParams.set('lat', String(place.lat));
+      url.searchParams.set('lon', String(place.lon));
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 9000);
+      let response: Response;
+      try { response = await fetch(url, { signal: controller.signal }); }
+      finally { window.clearTimeout(timeout); }
+      if (!response.ok) throw Error(`MET Norway: ${response.status}`);
+      const data = parseForecast(await response.json());
+      setForecast(place.id, data);
+      try { localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), data })); } catch { /* La caché es opcional. */ }
+    } catch {
+      setForecast(place.id, null);
+    }
+  }
+  // Fuera de Noruega, el proveedor aconseja no repetir consultas idénticas durante tres horas.
+  weatherLocations.forEach((place) => { void loadPlace(place); });
+
+const weather=document.querySelector<HTMLElement>('.weather');
+const ticker=weather?.querySelector<HTMLElement>('.weather-window');
+const pause=weather?.querySelector<HTMLButtonElement>('.weather-pause');
+if(ticker&&window.ResizeObserver){const size=()=>ticker.style.setProperty('--window-width',ticker.clientWidth+'px');new ResizeObserver(size).observe(ticker);size()}
+pause?.addEventListener('click',()=>{const paused=weather?.classList.toggle('paused')??false;pause.setAttribute('aria-pressed',String(paused));pause.setAttribute('aria-label',paused?'Reanudar movimiento del clima':'Pausar movimiento del clima');pause.textContent=paused?'▶':'Ⅱ'});
+</script>
+<style>
+.weather{display:flex;gap:20px;align-items:center;padding:6px var(--jy-pad);background:#0b150e;color:#eae6da;font-size:11px;border-bottom:1px solid #c6d79125;min-height:33px}.weather-title{color:#c6d791;text-transform:uppercase;letter-spacing:.16em;white-space:nowrap}.weather-window{overflow:hidden;flex:1;min-width:0}.weather-track{display:flex;width:max-content;animation:marquee 30s linear infinite}.weather-group{display:flex;justify-content:space-around;min-width:var(--window-width,0px);flex-shrink:0;gap:40px;padding-right:40px;white-space:nowrap}.weather-group b{color:#c6d791;font-weight:500;margin-left:5px}.weather-pause{background:none;border:0;color:inherit;font-size:12px;min-width:26px;min-height:26px}.paused .weather-track{animation-play-state:paused}@keyframes marquee{to{transform:translateX(-50%)}}
+@media(max-width:600px){.weather{gap:10px;padding-inline:16px}.weather-group{gap:24px;padding-right:24px}}
+@media(prefers-reduced-motion:reduce){.weather-track{animation:none;width:auto}.weather-group{min-width:0;white-space:normal;flex-wrap:wrap;gap:8px;padding:0;justify-content:flex-start}.weather-group[aria-hidden=true],.weather-pause{display:none}}
+.weather-group{min-width:max(760px,var(--window-width,85vw));gap:clamp(32px,5vw,90px);padding-right:clamp(32px,5vw,90px)}.weather-track{animation-duration:34s}.provider{color:#b6bfaa;font-size:10px;white-space:nowrap}@media(max-width:600px){.provider{display:none}}@media(prefers-reduced-motion:reduce){.weather-group{min-width:0;gap:8px;padding:0}}
+</style>

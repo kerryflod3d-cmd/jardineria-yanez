@@ -1,0 +1,42 @@
+name: Rendimiento y accesibilidad
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Preparar auditoría aislada
+        run: |
+          npm install --prefix /tmp/jy-lighthouse --no-save lighthouse@12
+          node /tmp/jy-lighthouse/node_modules/lighthouse/cli/index.js --version
+          google-chrome --version
+      - name: Ejecutar Lighthouse en móvil y escritorio
+        run: |
+          mkdir -p qa-lighthouse
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory dist > /tmp/jy-lighthouse-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4321/ > /dev/null; then break; fi
+            sleep 1
+          done
+          export CHROME_PATH="$(command -v google-chrome)"
+          LH=/tmp/jy-lighthouse/node_modules/lighthouse/cli/index.js
+          node "$LH" http://127.0.0.1:4321/ --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output=html --output-path=qa-lighthouse/mobile --quiet
+          node "$LH" http://127.0.0.1:4321/ --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output=html --output-path=qa-lighthouse/desktop --quiet
+          node --input-type=module -e 'import {readFileSync,readdirSync} from "node:fs";for(const file of readdirSync("qa-lighthouse").filter(f=>f.endsWith(".json"))){const r=JSON.parse(readFileSync("qa-lighthouse/"+file));console.log("JY_LIGHTHOUSE",file,JSON.stringify({scores:Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits[k]?.numericValue])),failedAccessibility:r.categories.accessibility.auditRefs.map(a=>r.audits[a.id]).filter(a=>a?.score===0).map(a=>({id:a.id,title:a.title,details:a.details?.items?.slice(0,8)})),runtimeError:r.runtimeError}));}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jy-lighthouse
+          path: qa-lighthouse/
+          retention-days: 7

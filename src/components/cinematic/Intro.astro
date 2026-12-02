@@ -1,0 +1,15 @@
+---
+---
+<section class="jy-intro" aria-labelledby="intro-title">
+ <div class="collage"><img class="back" src="/media/mantenimiento-cesped-03-1600.webp" width="560" height="420" loading="lazy" alt="Mantención de césped"/><img class="front" src="/media/poda-ornamental-03-560.webp" width="560" height="420" loading="lazy" alt="Poda ornamental"/></div>
+ <div><span class="jy-eyebrow">01 — Jardinería Yáñez</span><h2 id="intro-title">Espacios verdes que se viven, se disfrutan y se cuidan.</h2><p>Mantención, poda y cuidado profesional de jardines y áreas verdes en el Maule.</p>
+ <div class="benefits"><span><svg viewBox="0 0 24 24"><path d="M4 20C2 8 12 3 21 3C20 15 14 21 4 20ZM4 20L17 8"/></svg>Experiencia<br/>en terreno</span><span><svg viewBox="0 0 24 24"><path d="M12 2L21 6V12C21 17 16 21 12 23C8 21 3 17 3 12V6ZM8 12L11 15L16 9"/></svg>Trabajo seguro<br/>y responsable</span><span><svg viewBox="0 0 24 24"><path d="M12 22V9M12 13C3 14 2 9 2 4C9 3 12 7 12 13ZM12 10C13 3 18 2 22 2C22 9 17 12 12 10"/></svg>Resultados<br/>duraderos</span></div></div>
+</section>
+<script>
+const collage=document.querySelector<HTMLElement>('.collage');
+if(collage&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let active=false,queued=false;const paint=()=>{queued=false;if(!active)return;const box=collage.getBoundingClientRect();collage.style.setProperty('--shift',Math.max(-24,Math.min(24,(innerHeight/2-box.top-box.height/2)*.045))+'px')};const queue=()=>{if(active&&!queued){queued=true;requestAnimationFrame(paint)}};const observer=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;queue()});observer.observe(collage);window.addEventListener('scroll',queue,{passive:true})}
+</script>
+<style>
+.jy-intro{display:grid;grid-template-columns:1.08fr .9fr;align-items:center;gap:clamp(32px,7vw,120px);padding:clamp(44px,5.3vw,84px) var(--jy-pad) clamp(62px,6.5vw,102px);max-width:1800px;margin:auto}.collage{position:relative;height:clamp(340px,36vw,570px)}.collage img{position:absolute;object-fit:cover;border:1px solid #a3b389}.back{right:0;top:0;width:73%;height:96%;transform:translateY(var(--shift,0))}.front{left:0;top:13%;width:48%;height:75%;transform:translateY(calc(var(--shift,0px)*-.65))}h2{font:500 clamp(36px,4.6vw,72px)/1 var(--jy-serif);letter-spacing:-.035em;margin:18px 0}p{max-width:45ch;color:#d0d5c8}.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px;border-top:1px solid #c6d79135;padding-top:20px;font-size:12px}.benefits svg{display:block;width:26px;height:26px;stroke:#c6d791;fill:none;stroke-width:1.4;margin-bottom:8px}
+@media(max-width:760px){.jy-intro{grid-template-columns:1fr;gap:25px;padding-block:30px 44px}.collage{height:clamp(225px,65vw,330px)}h2{font-size:clamp(35px,9vw,47px)}.benefits{margin-top:20px;padding-top:15px}}
+</style>

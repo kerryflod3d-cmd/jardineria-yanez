@@ -10,11 +10,11 @@ Desarrollé esta web para reunir los servicios del negocio, mostrar trabajos rea
 
 ## Funcionalidades
 
-- **Catálogo de servicios:** cinco categorías con fotografías y videos organizados en carruseles horizontales, navegación táctil y visor ampliado dentro de la página.
-- **Contacto y cotización:** formulario que prepara la consulta para WhatsApp, con nombre, servicio y mensaje; el cliente confirma el envío desde su aplicación. Acceso adicional a teléfono e Instagram.
-- **Reseñas:** presentación de testimonios en un carrusel y formulario de valoración. Las publicaciones se revisan y se incorporan manualmente.
+- **Catálogo de servicios:** cinco categorías con portadas, visor modal de fotografías y videos, navegación táctil, contador y ampliación.
+- **Contacto y cotización:** formulario que prepara la consulta para WhatsApp, con nombre, servicio, localidad y mensaje; el cliente confirma el envío desde su aplicación. Acceso adicional a teléfono e Instagram.
+- **Reseñas:** presentación editorial de testimonios y formulario de valoración. Las publicaciones se revisan y se incorporan manualmente.
 - **Información meteorológica:** barra fija con pronósticos para Retiro, Copihue, Parral, Longaví y Linares, obtenidos por coordenadas independientes.
-- **Experiencia adaptativa:** distribución para móvil y escritorio, navegación por secciones, modo oscuro y controles utilizables con teclado.
+- **Experiencia adaptativa:** distribución para móvil y escritorio, navegación por secciones, identidad Cinematic Nature y controles utilizables con teclado.
 - **Metadatos y publicación:** etiquetas para buscadores y redes sociales, sitemap y despliegue estático en Vercel.
 
 ## Tecnologías
@@ -26,20 +26,23 @@ Desarrollé esta web para reunir los servicios del negocio, mostrar trabajos rea
 | TypeScript y JavaScript | Configuración de contenidos e interacciones del navegador. |
 | [FormSubmit](https://formsubmit.co/) | Envío de reseñas al correo del negocio. |
 | [MET Norway](https://api.met.no/) | Pronósticos meteorológicos por localidad. |
+| Leaflet + OpenStreetMap | Mapa de seis localidades, carga diferida y atribución. |
+| Fontsource | Inter y Cormorant Garamond en WOFF2 local. |
 | [Vercel](https://vercel.com/) | Despliegue. |
 | Node.js `node:test` y GitHub Actions | Pruebas automatizadas e integración continua. |
 
 ## Arquitectura
 
-El sitio se genera como HTML estático. El JavaScript se limita a las funciones que requieren interacción: menú móvil, tema, carruseles, visor multimedia, formularios y barra meteorológica. No se utiliza un framework de interfaz adicional ni un backend propio.
+El sitio se genera como HTML estático. El JavaScript se limita a las funciones que requieren interacción: menú móvil, animaciones, visor multimedia, formularios, barra meteorológica y mapa. No se utiliza un framework de interfaz adicional ni un backend propio.
 
 Los datos comerciales están separados de los componentes para permitir cambios sin modificar la estructura de las páginas:
 
 ```text
 src/
 ├── components/
-│   ├── layout/       # Navegación, clima y pie de página
-│   └── sections/     # Portada, servicios, testimonios y contacto
+│   ├── cinematic/    # Componentes de la portada JY-03
+│   ├── layout/       # Componentes anteriores conservados
+│   └── sections/     # Componentes anteriores conservados
 ├── config/site.ts    # Contacto, enlaces y navegación
 ├── data/             # Catálogo, testimonios, cobertura y localidades
 ├── layouts/          # Estructura de página y metadatos
@@ -52,7 +55,7 @@ El catálogo multimedia se define en `src/data/services.ts`. Cada servicio decla
 
 ## Desarrollo local
 
-Se requiere **Node.js 22.19 o superior** y npm.
+Se requiere **Node.js 24.x** y npm. El lockfile conserva las versiones homologadas; usar `npm ci`.
 
 ```bash
 git clone https://github.com/kerryflod3d-cmd/jardineria-yanez.git
@@ -74,11 +77,15 @@ El servidor local utiliza `http://localhost:4321` por defecto.
 
 La integración continua ejecuta estas comprobaciones mediante [GitHub Actions](.github/workflows/quality.yml) en las actualizaciones de `main` y en los pull requests.
 
+La auditoría de [navegador](.github/workflows/browser-qa.yml) usa Chromium y cinco resoluciones. [Lighthouse](.github/workflows/lighthouse.yml) mide rendimiento, accesibilidad, buenas prácticas y SEO en móvil y escritorio. Los formularios se interceptan durante las pruebas automatizadas; no se envían opiniones de prueba al negocio.
+
 ## Integraciones y mantenimiento
 
 **Formularios.** Las solicitudes de asesoría se preparan localmente y abren una conversación de WhatsApp con el mensaje precargado; el visitante debe pulsar Enviar para que el negocio lo reciba. Solo el formulario de reseñas utiliza FormSubmit para entregar opiniones al correo del negocio. No se almacenan mensajes en una base de datos y las reseñas se publican después de una revisión manual.
 
 **Clima.** La barra consulta MET Norway para cinco localidades y conserva temporalmente los resultados en el navegador. Muestra estimaciones meteorológicas y presenta un estado no disponible cuando la consulta falla. La atribución y licencia del proveedor se incluyen en el pie de página.
+
+**Mapa y fuentes.** Leaflet y las tipografías se sirven desde la compilación del sitio. Solo las teselas cartográficas y el clima dependen de sus proveedores externos. Las licencias de los recursos locales se conservan en `dist/licenses/`.
 
 **Contenido.** Los cambios habituales están concentrados en estos archivos:
 
@@ -104,6 +111,8 @@ Output folder:  dist
 La URL canónica se configura en `astro.config.mjs` y `src/config/site.ts`. Los cambios en servicios, medios y textos se publican con una nueva compilación.
 
 ## Documentación
+
+- [Cierre técnico JY-03](docs/jy-03-cierre.md): evidencias, alcance y condiciones pendientes antes de producción.
 
 - [Caso de estudio](docs/caso-estudio.md): problemas detectados, decisiones técnicas y evolución de la implementación.
 - [Guía de pruebas locales](docs/pruebas-locales.md): comprobaciones de navegación, formularios, carruseles y dispositivos.

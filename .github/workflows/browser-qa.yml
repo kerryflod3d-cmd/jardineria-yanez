@@ -1,0 +1,46 @@
+name: Auditoría de navegador
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Auditoría de dependencias del lockfile
+        run: |
+          mkdir -p qa-artifacts
+          npm audit --json > qa-artifacts/npm-audit.json || true
+          node -e "const a=require('./qa-artifacts/npm-audit.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities)); for(const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name, v.severity, JSON.stringify(v.fixAvailable));"
+      - name: Instalar navegador de pruebas
+        run: |
+          mkdir -p /tmp/jy-qa
+          npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
+          ln -s /tmp/jy-qa/node_modules/playwright node_modules/playwright
+          /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Ejecutar pruebas de navegador
+        env:
+          QA_LIVE_URL: https://jardineria-yanez-git-development-jy-03-kerryflod3d-cmd.vercel.app
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory dist > /tmp/jy-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4321/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/browser-qa.mjs
+          node tools/live-integrations-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jy-browser-qa
+          path: qa-artifacts/
+          retention-days: 7
