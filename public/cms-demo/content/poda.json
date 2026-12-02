@@ -1,0 +1,27 @@
+{
+  "title": "Poda ornamental",
+  "description": "Poda y formación de arbustos, árboles y especies ornamentales.",
+  "cover": "/media/poda-ornamental-02-560.webp",
+  "gallery": [
+    {
+      "kind": "video",
+      "file": "/media/poda-ornamental-01.mp4",
+      "alt": "Video de trabajo de poda ornamental"
+    },
+    {
+      "kind": "image",
+      "file": "/media/poda-ornamental-02-560.webp",
+      "alt": "Trabajo de poda ornamental de árboles y arbustos, fotografía 2"
+    },
+    {
+      "kind": "image",
+      "file": "/media/poda-ornamental-03-560.webp",
+      "alt": "Resultado de trabajo de poda ornamental, fotografía 3"
+    },
+    {
+      "kind": "image",
+      "file": "/media/poda-ornamental-04-560.webp",
+      "alt": "Mantenimiento de árboles y áreas verdes, fotografía 4"
+    }
+  ]
+}

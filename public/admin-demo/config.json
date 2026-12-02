@@ -1,0 +1,459 @@
+{
+  "backend": {
+    "name": "test-repo"
+  },
+  "locale": "es",
+  "site_url": "https://jardineria-yanez.vercel.app",
+  "display_url": "https://jardineria-yanez.vercel.app",
+  "media_folder": "/media",
+  "public_folder": "/media",
+  "media_libraries": {
+    "all": {
+      "max_file_size": 26214400,
+      "slugify_filename": true,
+      "transformations": {
+        "raster_image": {
+          "format": "webp",
+          "quality": 85,
+          "width": 1600,
+          "height": 1600
+        }
+      }
+    }
+  },
+  "collections": [
+    {
+      "name": "site",
+      "label": "Página web",
+      "files": [
+        {
+          "name": "home",
+          "label": "Portada e introducción",
+          "file": "cms-demo/content/home.json",
+          "fields": [
+            {
+              "name": "headline1",
+              "label": "Título — primera línea",
+              "widget": "string"
+            },
+            {
+              "name": "headline2",
+              "label": "Título — segunda línea",
+              "widget": "string"
+            },
+            {
+              "name": "subtitle",
+              "label": "Subtítulo",
+              "widget": "string"
+            },
+            {
+              "name": "hero",
+              "label": "Fotografía principal",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "introTitle",
+              "label": "Título de presentación",
+              "widget": "string"
+            },
+            {
+              "name": "introText",
+              "label": "Texto de presentación",
+              "widget": "text"
+            },
+            {
+              "name": "introImage1",
+              "label": "Fotografía de introducción 1",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "introImage2",
+              "label": "Fotografía de introducción 2",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "closingImage",
+              "label": "Fotografía de contacto",
+              "widget": "image",
+              "allow_multiple": false
+            }
+          ]
+        },
+        {
+          "name": "contact",
+          "label": "Contacto y cobertura",
+          "file": "cms-demo/content/contact.json",
+          "fields": [
+            {
+              "name": "phone",
+              "label": "Teléfono de contacto",
+              "widget": "string",
+              "pattern": [
+                "^\\+56[0-9]{9}$",
+                "Usa el formato +56 seguido de nueve dígitos."
+              ]
+            },
+            {
+              "name": "email",
+              "label": "Correo electrónico",
+              "widget": "string"
+            },
+            {
+              "name": "instagram",
+              "label": "Enlace de Instagram",
+              "widget": "string"
+            },
+            {
+              "name": "coverage",
+              "label": "Localidades atendidas",
+              "widget": "list",
+              "field": {
+                "name": "name",
+                "label": "Localidad",
+                "widget": "string"
+              }
+            }
+          ]
+        },
+        {
+          "name": "reviews",
+          "label": "Reseñas publicadas",
+          "file": "cms-demo/content/reviews.json",
+          "fields": [
+            {
+              "name": "items",
+              "label": "Reseñas",
+              "widget": "list",
+              "required": false,
+              "summary": "{{name}} · {{rating}}/5",
+              "fields": [
+                {
+                  "name": "name",
+                  "label": "Nombre",
+                  "widget": "string"
+                },
+                {
+                  "name": "service",
+                  "label": "Servicio",
+                  "widget": "string"
+                },
+                {
+                  "name": "quote",
+                  "label": "Opinión",
+                  "widget": "text"
+                },
+                {
+                  "name": "rating",
+                  "label": "Estrellas",
+                  "widget": "number",
+                  "value_type": "int",
+                  "min": 1,
+                  "max": 5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "services",
+      "label": "Servicios",
+      "files": [
+        {
+          "name": "cesped",
+          "label": "Mantención de césped",
+          "file": "cms-demo/content/cesped.json",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Nombre del servicio",
+              "widget": "string"
+            },
+            {
+              "name": "description",
+              "label": "Descripción",
+              "widget": "text"
+            },
+            {
+              "name": "cover",
+              "label": "Fotografía de portada",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "gallery",
+              "label": "Galería de trabajos",
+              "widget": "list",
+              "min": 1,
+              "summary": "{{alt}}",
+              "thumbnail": "file",
+              "fields": [
+                {
+                  "name": "kind",
+                  "label": "Tipo de multimedia",
+                  "widget": "select",
+                  "options": [
+                    {
+                      "label": "Fotografía",
+                      "value": "image"
+                    },
+                    {
+                      "label": "Video",
+                      "value": "video"
+                    }
+                  ]
+                },
+                {
+                  "name": "file",
+                  "label": "Archivo",
+                  "widget": "file"
+                },
+                {
+                  "name": "alt",
+                  "label": "Descripción de la fotografía o video",
+                  "widget": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "poda",
+          "label": "Poda ornamental",
+          "file": "cms-demo/content/poda.json",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Nombre del servicio",
+              "widget": "string"
+            },
+            {
+              "name": "description",
+              "label": "Descripción",
+              "widget": "text"
+            },
+            {
+              "name": "cover",
+              "label": "Fotografía de portada",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "gallery",
+              "label": "Galería de trabajos",
+              "widget": "list",
+              "min": 1,
+              "summary": "{{alt}}",
+              "thumbnail": "file",
+              "fields": [
+                {
+                  "name": "kind",
+                  "label": "Tipo de multimedia",
+                  "widget": "select",
+                  "options": [
+                    {
+                      "label": "Fotografía",
+                      "value": "image"
+                    },
+                    {
+                      "label": "Video",
+                      "value": "video"
+                    }
+                  ]
+                },
+                {
+                  "name": "file",
+                  "label": "Archivo",
+                  "widget": "file"
+                },
+                {
+                  "name": "alt",
+                  "label": "Descripción de la fotografía o video",
+                  "widget": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "retiro",
+          "label": "Retiro de Sarmientos y Escombros",
+          "file": "cms-demo/content/retiro.json",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Nombre del servicio",
+              "widget": "string"
+            },
+            {
+              "name": "description",
+              "label": "Descripción",
+              "widget": "text"
+            },
+            {
+              "name": "cover",
+              "label": "Fotografía de portada",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "gallery",
+              "label": "Galería de trabajos",
+              "widget": "list",
+              "min": 1,
+              "summary": "{{alt}}",
+              "thumbnail": "file",
+              "fields": [
+                {
+                  "name": "kind",
+                  "label": "Tipo de multimedia",
+                  "widget": "select",
+                  "options": [
+                    {
+                      "label": "Fotografía",
+                      "value": "image"
+                    },
+                    {
+                      "label": "Video",
+                      "value": "video"
+                    }
+                  ]
+                },
+                {
+                  "name": "file",
+                  "label": "Archivo",
+                  "widget": "file"
+                },
+                {
+                  "name": "alt",
+                  "label": "Descripción de la fotografía o video",
+                  "widget": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arboles",
+          "label": "Tala y despeje",
+          "file": "cms-demo/content/arboles.json",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Nombre del servicio",
+              "widget": "string"
+            },
+            {
+              "name": "description",
+              "label": "Descripción",
+              "widget": "text"
+            },
+            {
+              "name": "cover",
+              "label": "Fotografía de portada",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "gallery",
+              "label": "Galería de trabajos",
+              "widget": "list",
+              "min": 1,
+              "summary": "{{alt}}",
+              "thumbnail": "file",
+              "fields": [
+                {
+                  "name": "kind",
+                  "label": "Tipo de multimedia",
+                  "widget": "select",
+                  "options": [
+                    {
+                      "label": "Fotografía",
+                      "value": "image"
+                    },
+                    {
+                      "label": "Video",
+                      "value": "video"
+                    }
+                  ]
+                },
+                {
+                  "name": "file",
+                  "label": "Archivo",
+                  "widget": "file"
+                },
+                {
+                  "name": "alt",
+                  "label": "Descripción de la fotografía o video",
+                  "widget": "string"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ligustrinas",
+          "label": "Limpieza y perfilado de ligustinas",
+          "file": "cms-demo/content/ligustrinas.json",
+          "fields": [
+            {
+              "name": "title",
+              "label": "Nombre del servicio",
+              "widget": "string"
+            },
+            {
+              "name": "description",
+              "label": "Descripción",
+              "widget": "text"
+            },
+            {
+              "name": "cover",
+              "label": "Fotografía de portada",
+              "widget": "image",
+              "allow_multiple": false
+            },
+            {
+              "name": "gallery",
+              "label": "Galería de trabajos",
+              "widget": "list",
+              "min": 1,
+              "summary": "{{alt}}",
+              "thumbnail": "file",
+              "fields": [
+                {
+                  "name": "kind",
+                  "label": "Tipo de multimedia",
+                  "widget": "select",
+                  "options": [
+                    {
+                      "label": "Fotografía",
+                      "value": "image"
+                    },
+                    {
+                      "label": "Video",
+                      "value": "video"
+                    }
+                  ]
+                },
+                {
+                  "name": "file",
+                  "label": "Archivo",
+                  "widget": "file"
+                },
+                {
+                  "name": "alt",
+                  "label": "Descripción de la fotografía o video",
+                  "widget": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
