@@ -2,7 +2,9 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/layout/Navbar.astro';
 import Footer from '../components/layout/Footer.astro';
-import { site } from '../config/site';
+import { site as defaultSite } from '../config/site';
+import contact from '../../public/cms-demo/content/contact.json';
+const site={...defaultSite,email:contact.email};
 ---
 <Layout title="Privacidad y formularios | Jardinería Yáñez" description="Información sobre el envío de consultas y reseñas por los formularios de Jardinería Yáñez." pathname="/privacidad/">
   <Navbar />

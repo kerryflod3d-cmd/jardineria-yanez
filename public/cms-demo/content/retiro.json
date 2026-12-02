@@ -1,0 +1,22 @@
+{
+  "title": "Retiro de Sarmientos y Escombros",
+  "description": "Retiro de ramas, escombros y residuos.",
+  "cover": "/media/retiro-restos-01-560.webp",
+  "gallery": [
+    {
+      "kind": "image",
+      "file": "/media/retiro-restos-01-560.webp",
+      "alt": "Retiro de restos de jardinería y limpieza exterior, fotografía 1"
+    },
+    {
+      "kind": "image",
+      "file": "/media/retiro-restos-02-560.webp",
+      "alt": "Retiro de restos de jardinería y limpieza exterior, fotografía 2"
+    },
+    {
+      "kind": "image",
+      "file": "/media/retiro-restos-03-560.webp",
+      "alt": "Retiro de restos de jardinería y limpieza exterior, fotografía 3"
+    }
+  ]
+}

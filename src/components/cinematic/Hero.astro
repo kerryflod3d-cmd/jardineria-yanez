@@ -1,13 +1,14 @@
 ---
 import Action from './Action.astro';
+const home=Astro.props.editorial?.home;
 ---
 <section class="jy-hero" id="inicio" aria-labelledby="jy-hero-title">
- <picture><source media="(min-width:800px)" srcset="/media/hero-1600.webp"/><img src="/media/hero-720.webp" alt="" width="720" height="540" fetchpriority="high"/></picture>
+ <picture><source media="(min-width:800px)" srcset={home?.heroDesktop??"/media/hero-1600.webp"}/><img src={home?.heroMobile??"/media/hero-720.webp"} alt="" width="720" height="540" fetchpriority="high"/></picture>
  <div class="jy-shade"></div>
  <div class="jy-hero-content">
-  <h1 id="jy-hero-title"><span>Cultivamos</span><span><em>espacios.</em></span></h1>
+  <h1 id="jy-hero-title"><span>{home?.headline1??'Cultivamos'}</span><span><em>{home?.headline2??'espacios.'}</em></span></h1>
   <div class="jy-rule" aria-hidden="true"></div>
-  <p>Jardinería profesional en el Maule.</p>
+  <p>{home?.subtitle??'Jardinería profesional en el Maule.'}</p>
   <Action href="#contacto">Solicitar presupuesto</Action>
  </div>
 </section>

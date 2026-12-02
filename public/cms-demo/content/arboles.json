@@ -1,0 +1,22 @@
+{
+  "title": "Tala y despeje",
+  "description": "Evaluación y ejecución de trabajos de tala y despeje.",
+  "cover": "/media/tala-despeje-01-560.webp",
+  "gallery": [
+    {
+      "kind": "image",
+      "file": "/media/tala-despeje-01-560.webp",
+      "alt": "Trabajo de tala y despeje de árboles, fotografía 1"
+    },
+    {
+      "kind": "image",
+      "file": "/media/tala-despeje-02-560.webp",
+      "alt": "Trabajo de tala y despeje de árboles, fotografía 2"
+    },
+    {
+      "kind": "image",
+      "file": "/media/tala-despeje-03-560.webp",
+      "alt": "Trabajo de tala y despeje de árboles, fotografía 3"
+    }
+  ]
+}

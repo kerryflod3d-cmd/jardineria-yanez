@@ -1,0 +1,47 @@
+{
+  "title": "Mantención de césped",
+  "description": "Corte, perfilado y cuidado periódico de prados.",
+  "cover": "/media/mantenimiento-cesped-01-560.webp",
+  "gallery": [
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-01-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 1"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-02-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 2"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-03-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 3"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-04-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 4"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-05-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 5"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-06-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 6"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-07-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 7"
+    },
+    {
+      "kind": "image",
+      "file": "/media/mantenimiento-cesped-08-560.webp",
+      "alt": "Fotografía del mantenimiento de césped, fotografía 8"
+    }
+  ]
+}

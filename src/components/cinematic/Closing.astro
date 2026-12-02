@@ -1,24 +1,28 @@
 ---
 import Action from './Action.astro';
-import { site, whatsappUrl } from '../../config/site';
-import { services } from '../../data/services';
-import { coverage } from '../../data/coverage';
+import { site as defaultSite } from '../../config/site';
+import { services as defaultServices } from '../../data/services';
+import { coverage as defaultCoverage } from '../../data/coverage';
+const {editorial,preview=false}=Astro.props;
+const site={...defaultSite,...editorial?.contact};
+const services=editorial?.services??defaultServices;
+const coverage=editorial?.coverage??defaultCoverage;
+const whatsappUrl=(message='Hola, quisiera consultar por un servicio de jardinería.')=>`https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
 ---
 <section id="contacto" class="jy-closing" aria-labelledby="closing-title">
-<img src="/media/perfilado-ligustrinas-06-1600.webp" alt="" width="1600" height="1000" loading="lazy"/>
+<img src={editorial?.home.closingImage??"/media/perfilado-ligustrinas-06-1600.webp"} alt="" width="1600" height="1000" loading="lazy"/>
 <svg class="botanic" aria-hidden="true" viewBox="0 0 240 400" fill="none" stroke="currentColor" stroke-width=".8"><path d="M117 402C108 292 174 184 131 15M122 310Q60 253 24 204M140 248Q198 191 219 130M146 170Q80 114 54 65M138 102Q179 61 185 12"/><path d="M122 310Q47 320 24 204Q108 220 122 310ZM140 248Q144 157 219 130Q232 214 140 248ZM146 170Q64 178 54 65Q142 99 146 170ZM138 102Q133 38 185 12Q212 70 138 102Z"/><path d="M24 204L122 310M219 130L140 248M54 65L146 170M185 12L138 102"/></svg><div class="closing-inner"><div class="closing-meta"><span class="jy-eyebrow">05 — Hablemos de tu jardín</span><span>MAULE · CHILE</span></div><h2 id="closing-title">Transformemos<br/><em>tu espacio.</em></h2><div class="closing-actions"><Action href="#cotizar">Solicitar presupuesto</Action><Action href={'tel:'+site.phoneE164} secondary>Llamar directamente</Action></div><p>Primer presupuesto gratuito.</p></div>
 </section>
-<dialog id="cotizar" aria-labelledby="quote-title"><div class="quote-head"><h2 id="quote-title">Cuéntanos qué necesitas.</h2><button type="button" id="quote-close" aria-label="Cerrar cotización">Cerrar</button></div><form id="contact-form"><label>Tu nombre<input name="name" autocomplete="name" required maxlength="80"/></label><label>Servicio requerido<select name="service" id="contact-service" required><option value="">Selecciona un servicio</option>{services.map(s=><option value={s.name}>{s.name}</option>)}<option>Consulta general</option></select></label><label>Localidad<select name="locality" required><option value="">Selecciona tu localidad</option>{coverage.map(place=><option>{place}</option>)}<option>Otra localidad</option></select></label><label>Describe brevemente el trabajo<textarea name="message" rows="3" minlength="15" maxlength="3000" required></textarea></label><button class="submit" type="submit">Continuar en WhatsApp</button><small>Podrás adjuntar fotografías en WhatsApp. Confirma el envío en la conversación. <a href="/privacidad/">Privacidad</a>.</small></form></dialog>
+<dialog id="cotizar" aria-labelledby="quote-title"><div class="quote-head"><h2 id="quote-title">Cuéntanos qué necesitas.</h2><button type="button" id="quote-close" aria-label="Cerrar cotización">Cerrar</button></div><form id="contact-form" data-whatsapp={site.whatsappNumber}><label>Tu nombre<input name="name" autocomplete="name" required maxlength="80"/></label><label>Servicio requerido<select name="service" id="contact-service" required><option value="">Selecciona un servicio</option>{services.map(s=><option value={s.name}>{s.name}</option>)}<option>Consulta general</option></select></label><label>Localidad<select name="locality" required><option value="">Selecciona tu localidad</option>{coverage.map(place=><option>{place}</option>)}<option>Otra localidad</option></select></label><label>Describe brevemente el trabajo<textarea name="message" rows="3" minlength="15" maxlength="3000" required></textarea></label><button class="submit" type="submit" disabled={preview}>Continuar en WhatsApp</button>{preview&&<small>Vista previa: envío desactivado.</small>}<small>Podrás adjuntar fotografías en WhatsApp. Confirma el envío en la conversación. <a href="/privacidad/">Privacidad</a>.</small></form></dialog>
 <noscript><p class="fallback"><a href={whatsappUrl()}>Solicitar presupuesto por WhatsApp</a></p></noscript>
 <a class="wa" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">WhatsApp</a>
 <script>
-import { whatsappUrl } from '../../config/site';
 import { buildWhatsAppInquiry } from '../../lib/whatsapp-message.mjs';
 const dialog=document.querySelector<HTMLDialogElement>('#cotizar'),form=document.querySelector<HTMLFormElement>('#contact-form');
 function openQuote(event:Event){if(!dialog)return;event.preventDefault();if(!dialog.open)dialog.showModal()}
 document.querySelectorAll('a[href="#cotizar"],a[data-quote-service],.jy-hero a[href="#contacto"],.coverage-copy a[href="#contacto"],.nav-cta a[href="#contacto"]').forEach(a=>a.addEventListener('click',openQuote));
 document.getElementById('quote-close')?.addEventListener('click',()=>dialog?.close());
-form?.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);try{const message=buildWhatsAppInquiry({name:String(data.get('name')??''),service:String(data.get('service')??''),message:'Localidad: '+String(data.get('locality')??'')+'\n'+String(data.get('message')??'')});window.location.assign(whatsappUrl(message))}catch(err){const input=form.querySelector<HTMLInputElement>('input[name=name]');if(input){input.setCustomValidity('Completa tu nombre y la consulta.');input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true})}}});
+form?.addEventListener('submit',event=>{event.preventDefault();if(document.body.dataset.editorialPreview==='true')return;if(!form.reportValidity())return;const data=new FormData(form);try{const message=buildWhatsAppInquiry({name:String(data.get('name')??''),service:String(data.get('service')??''),message:'Localidad: '+String(data.get('locality')??'')+'\n'+String(data.get('message')??'')});window.location.assign('https://wa.me/'+form.dataset.whatsapp+'?text='+encodeURIComponent(message))}catch(err){const input=form.querySelector<HTMLInputElement>('input[name=name]');if(input){input.setCustomValidity('Completa tu nombre y la consulta.');input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true})}}});
 const wa=document.querySelector<HTMLElement>('.wa'),closing=document.getElementById('contacto');if(wa&&closing&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{wa.hidden=entries[0].isIntersecting},{threshold:.15});observer.observe(closing)}
 </script>
 <style>

@@ -4,7 +4,7 @@ import Action from './Action.astro';
 import { site } from '../../config/site';
 const nav=[['Inicio','inicio'],['Servicios','servicios'],['Testimonios','testimonios'],['Cobertura','cobertura'],['Contacto','contacto']];
 ---
-<header class="jy-header is-top"><Weather/><div class="nav"><a class="brand" href="#inicio"><img src="/media/logo.webp" width="44" height="44" alt=""/><span>{site.name}</span></a><nav id="jy-navigation" aria-label="Navegación principal">{nav.map(([label,id])=><a href={'#'+id}>{label}</a>)}</nav><div class="nav-cta"><Action href="#contacto">Solicitar presupuesto</Action></div><button class="menu" type="button" aria-expanded="false" aria-controls="jy-navigation">Menú</button></div><div class="progress" aria-hidden="true"><span></span></div></header>
+<header class="jy-header is-top"><Weather/><div class="nav"><a class="brand" href="#inicio"><img src="/brand/logo.webp" width="44" height="44" alt=""/><span>{site.name}</span></a><nav id="jy-navigation" aria-label="Navegación principal">{nav.map(([label,id])=><a href={'#'+id}>{label}</a>)}</nav><div class="nav-cta"><Action href="#contacto">Solicitar presupuesto</Action></div><button class="menu" type="button" aria-expanded="false" aria-controls="jy-navigation">Menú</button></div><div class="progress" aria-hidden="true"><span></span></div></header>
 <script>
 const header=document.querySelector<HTMLElement>('.jy-header'),menu=header?.querySelector<HTMLButtonElement>('.menu'),nav=header?.querySelector<HTMLElement>('nav'),progress=header?.querySelector<HTMLElement>('.progress span');
 function setMenu(open:boolean){header?.classList.toggle('open',open);menu?.setAttribute('aria-expanded',String(open));if(menu)menu.textContent=open?'Cerrar':'Menú'}

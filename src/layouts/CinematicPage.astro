@@ -14,25 +14,28 @@ import Reviews from '../components/cinematic/Reviews.astro';
 import Coverage from '../components/cinematic/Coverage.astro';
 import Closing from '../components/cinematic/Closing.astro';
 import Footer from '../components/cinematic/Footer.astro';
-import { site } from '../config/site';
-import { coverage } from '../data/coverage';
-const { preview=false }=Astro.props;
+import { site as defaultSite } from '../config/site';
+import { coverage as defaultCoverage } from '../data/coverage';
+const { preview=false, editorial }=Astro.props;
+const site={...defaultSite,...editorial?.contact};
+const coverage=editorial?.coverage??defaultCoverage;
 const title='Jardinería Yáñez | Jardinería profesional en el Maule';
 const schema={'@context':'https://schema.org','@type':'LandscapingBusiness',name:site.name,url:site.url,description:site.description,telephone:site.phoneE164,email:site.email,image:new URL('/og-cover.jpg',site.url).href,areaServed:coverage,address:{'@type':'PostalAddress',addressLocality:site.locality,addressRegion:site.region,addressCountry:site.country}};
 ---
 <!doctype html>
 <html lang="es-CL">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101c13"/><meta name="description" content={site.description}/><meta name="robots" content={preview?'noindex,nofollow':'index,follow'}/><link rel="canonical" href={site.url+'/'}/><link rel="icon" href="/media/logo.webp" type="image/webp"/><link rel="sitemap" href="/sitemap.xml"/>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101c13"/><meta name="description" content={site.description}/><meta name="robots" content={preview?'noindex,nofollow':'index,follow'}/><link rel="canonical" href={site.url+'/'}/><link rel="icon" href="/brand/logo.webp" type="image/webp"/><link rel="sitemap" href="/sitemap.xml"/>
 <meta property="og:type" content="website"/><meta property="og:locale" content="es_CL"/><meta property="og:title" content={title}/><meta property="og:description" content={site.description}/><meta property="og:url" content={site.url}/><meta property="og:image" content={site.url+'/og-cover.jpg'}/><meta property="og:site_name" content={site.name}/><meta name="twitter:card" content="summary_large_image"/>
 <title>{title}</title><script type="application/ld+json" set:html={JSON.stringify(schema)}/>
 </head>
-<body>
+<body data-editorial-preview={preview?'true':undefined}>
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<Header/><main id="contenido"><Hero/><Intro/><Catalog/><Reviews/><Coverage/><Closing/></main><Footer/>
+<Header/><main id="contenido"><Hero editorial={editorial}/><Intro editorial={editorial}/><Catalog editorial={editorial}/><Reviews editorial={editorial} preview={preview}/><Coverage editorial={editorial}/><Closing editorial={editorial} preview={preview}/></main><Footer editorial={editorial}/>
 </body>
 </html>
 <script>
+if(document.body.dataset.editorialPreview==='true'){document.addEventListener('click',e=>{const link=(e.target as Element)?.closest('a');if(link&&(/^(tel:|mailto:)/.test(link.getAttribute('href')||'')||link.hostname==='wa.me'))e.preventDefault()},{capture:true})}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if(!reduced.matches&&'IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('jy-revealed');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.jy-intro,.jy-service,.reviews-grid,.review-box,.jy-coverage,.signature').forEach(el=>io.observe(el))}
 document.querySelectorAll<HTMLElement>('.jy-action').forEach(el=>{const text=el.textContent?.trim();if(!text||el.children.length)return;el.setAttribute('aria-label',text);const outer=document.createElement('span');outer.className='jy-letter-label';outer.setAttribute('aria-hidden','true');let n=0;text.split(' ').forEach((word,i)=>{if(i)outer.append(' ');const w=document.createElement('span');w.className='jy-letter-word';for(const letter of word){const slot=document.createElement('span');slot.className='jy-letter-slot';const stack=document.createElement('span');stack.className='jy-letter-stack';stack.style.setProperty('--delay',Math.min(n++,22)*9+'ms');for(let j=0;j<2;j++){const line=document.createElement('span');line.textContent=letter;stack.append(line)}slot.append(stack);w.append(slot)}outer.append(w)});el.replaceChildren(outer)});
