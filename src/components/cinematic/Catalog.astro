@@ -1,12 +1,13 @@
 ---
-import { services, mediaPath, posterPath } from '../../data/services';
+import { services } from '../../data/services';
+const shortDescriptions: Record<string,string> = {cesped:'Corte, perfilado y cuidado periódico de prados.',poda:'Poda y formación de arbustos, árboles y especies ornamentales.',retiro:'Retiro de ramas, escombros y residuos.',arboles:'Evaluación y ejecución de trabajos de tala y despeje.',ligustrinas:'Mantención de cercos vivos, veredas y senderos.'};
 ---
 <section class="jy-catalog" id="servicios" aria-labelledby="jy-catalog-title">
- <header><span>02 — Nuestros servicios</span><h2 id="jy-catalog-title">Soluciones integrales para tus áreas verdes.</h2></header>
+ <header><span>02 — Nuestros servicios</span><h2 id="jy-catalog-title">Soluciones para tus áreas verdes.</h2></header>
  <div class="jy-grid">
  {services.map(service => <article class="jy-service">
  <img src={`/media/${service.cover}-560.webp`} alt="" width="560" height="420" loading="lazy" decoding="async"/>
- <div class="jy-service-content"><span>{service.number}</span><h3>{service.name}</h3><p>{service.description}</p>
+ <div class="jy-service-content"><span>{service.number}</span><h3>{service.name}</h3><p>{shortDescriptions[service.id] ?? service.description}</p>
  <div class="jy-actions"><button type="button" data-gallery={service.id}>Ver trabajos</button><a href="#contacto" data-quote-service={service.name}>Cotizar</a></div></div>
  </article>)}
  </div>
@@ -41,4 +42,21 @@ header{text-align:center;margin:0 auto 36px;max-width:900px}header span,.jy-serv
 @media(max-width:600px){.jy-grid{display:flex;flex-direction:column;gap:10px}.jy-service,.jy-service:last-child{display:grid;grid-template-columns:minmax(0,34%) minmax(0,66%);width:100%;min-height:0;align-items:stretch}.jy-service>img{position:static;z-index:auto;height:100%;min-height:190px;transform:none!important}.jy-service:after{display:none}.jy-service-content{padding:14px 12px}.jy-service h3{font-size:24px;overflow-wrap:anywhere}.jy-actions{gap:5px}.jy-actions button,.jy-actions a{padding:6px 8px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.jy-service>img{transition:none}}
 .gallery-stage{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}.gallery-view{height:min(55dvh,580px);display:grid;place-items:center;overflow:auto;background:#0b150e}.gallery-view :global(img),.gallery-view :global(video){width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain}.gallery-view.zoomed :global(img){width:165%;max-width:none;height:auto;max-height:none;object-fit:contain}.gallery-step,.gallery-details button,.gallery-details a{background:transparent;color:inherit;border:1px solid #a7b294;border-radius:0;padding:10px;min-height:44px}.gallery-step{font-size:24px}.gallery-step:disabled{opacity:.35;cursor:default}.gallery-details{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}.gallery-details p{margin:0}.gallery-thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:thin}.gallery-thumbs :global(button){position:relative;flex:0 0 82px;height:64px;padding:0;background:#263629;border:2px solid transparent;overflow:hidden}.gallery-thumbs :global(button[aria-pressed=true]){border-color:#c6d791}.gallery-thumbs :global(img){width:100%;height:100%;object-fit:cover}.gallery-thumbs :global(span){position:absolute;bottom:0;left:0;background:#101c13;color:#eae6da;font-size:10px;padding:2px 4px}@media(max-width:600px){.jy-gallery{padding:12px}.gallery-stage{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}.gallery-step{padding:4px}.gallery-view{height:min(46dvh,400px)}}
+
+/* Homologación JY-02 Final: proporciones y acciones. */
+.jy-grid{gap:clamp(14px,1.8vw,28px)}
+.jy-service{min-height:0;aspect-ratio:1.12}
+.jy-service:after{background:linear-gradient(0deg,#0f1b12f5 0%,#0f1b12d9 24%,#0f1b1244 64%,transparent 100%)}
+.jy-service-content{padding:clamp(21px,2vw,32px);transition:transform .55s cubic-bezier(.2,.75,.2,1)}
+.jy-service h3{font-size:clamp(29px,2.85vw,46px);max-width:17ch}
+.jy-service p{max-width:38ch}
+.jy-actions{gap:22px;margin-top:13px}
+.jy-actions button{border:0;padding-inline:0;text-decoration:underline;text-underline-offset:5px}
+.jy-actions button:hover{background:transparent;color:#c6d791}
+.jy-actions a{min-width:92px;background:#101c1340}
+@media(hover:hover){.jy-service:hover .jy-service-content{transform:translateY(-7px)}}
+@media(min-width:761px) and (max-width:1050px){.jy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jy-service,.jy-service:nth-child(n){grid-column:auto;width:100%}.jy-service:last-child{grid-column:1/-1;width:calc((100% - clamp(14px,1.8vw,28px))/2);justify-self:center}.jy-service h3{font-size:clamp(29px,4vw,40px)}}
+@media(max-width:760px){.jy-catalog{padding-block:44px 32px}.jy-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.jy-service,.jy-service:nth-child(n){grid-column:auto;width:100%;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);align-items:stretch;aspect-ratio:auto;min-height:222px}.jy-service>img{position:static;z-index:auto;height:100%;min-height:0;transform:none!important}.jy-service:after{display:none}.jy-service-content{padding:14px 13px;display:flex;flex-direction:column;justify-content:center;min-width:0;transform:none!important}.jy-service h3{font-size:clamp(23px,6vw,31px);max-width:none;overflow-wrap:break-word}.jy-service p{font-size:11px;line-height:1.4;margin-bottom:0}.jy-actions{gap:5px 10px;margin-top:7px;justify-content:space-between}.jy-actions a{min-width:0;padding:5px 9px}.jy-actions button,.jy-actions a{font-size:11px;white-space:nowrap}}
+@media(max-width:360px){.jy-service,.jy-service:nth-child(n){grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);min-height:238px}.jy-service-content{padding:12px 10px}.jy-actions{gap:4px 7px}.jy-actions button,.jy-actions a{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){.jy-service-content{transition:none}}
 </style>
