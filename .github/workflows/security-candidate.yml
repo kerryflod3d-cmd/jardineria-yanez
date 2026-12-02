@@ -1,0 +1,60 @@
+name: Candidato de seguridad
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/security-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.20.0'
+          cache: npm
+      - name: Generar candidato sin cambios forzados
+        run: |
+          mkdir -p qa-security
+          npm ci
+          npm audit --json > qa-security/before.json || true
+          node -e "const a=require('./qa-security/before.json'); if(!a.metadata?.vulnerabilities)process.exit(1); console.log('BASELINE',JSON.stringify(a.metadata.vulnerabilities));"
+          npm audit fix --package-lock-only --ignore-scripts || true
+          git diff --exit-code -- package.json
+          npm ci
+          npm audit --json > qa-security/after.json || true
+          node -e "const a=require('./qa-security/after.json');if(!a.metadata?.vulnerabilities)process.exit(1);console.log('CANDIDATE',JSON.stringify(a.metadata.vulnerabilities));for(const [k,v] of Object.entries(a.vulnerabilities||{})) console.log(k,v.severity,JSON.stringify(v.fixAvailable));"
+          git diff --stat -- package-lock.json
+          cp package-lock.json qa-security/package-lock.json
+      - name: Validar datos, pruebas y compilación
+        run: npm run qa
+      - name: Instalar navegador de auditoría aislado
+        run: |
+          mkdir -p /tmp/jy-qa
+          npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
+          ln -s /tmp/jy-qa/node_modules/playwright node_modules/playwright
+          /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verificar ausencia de regresiones en navegador
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory dist > /tmp/jy-server.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4321/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tools/browser-qa.mjs
+      - name: Exportar lockfile candidato verificado
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {createHash} from "node:crypto"; const s=readFileSync("package-lock.json","utf8");const n=4000;console.log("JY_LOCK_HASH "+createHash("sha256").update(s).digest("hex"));for(let i=0;i<s.length;i+=n)console.log("JY_LOCK_CHUNK "+(i/n)+" "+JSON.stringify(s.slice(i,i+n)));console.log("JY_LOCK_END "+Math.ceil(s.length/n));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jy-security-candidate
+          path: |
+            qa-security/
+            qa-artifacts/
+          retention-days: 7
