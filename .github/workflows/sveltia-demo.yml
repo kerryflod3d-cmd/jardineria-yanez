@@ -6,6 +6,7 @@ on:
       - 'public/admin-demo/**'
       - 'public/cms-demo/**'
       - 'public/cms-demo-seed.json'
+      - 'tools/sveltia-functional-qa.mjs'
       - '.github/workflows/sveltia-demo.yml'
   workflow_dispatch:
 permissions:
@@ -13,7 +14,7 @@ permissions:
 jobs:
   demo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,27 +35,7 @@ jobs:
           mkdir -p qa-sveltia
           python3 -m http.server 4321 --bind 127.0.0.1 --directory dist >/tmp/jy-server.log 2>&1 &
           for attempt in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4321/admin-demo/ >/dev/null && break; sleep 1; done
-          node --input-type=module <<'JS'
-          import { chromium } from '/tmp/jy-qa/node_modules/playwright/index.mjs';
-          import { writeFile } from 'node:fs/promises';
-          const browser=await chromium.launch({headless:true});
-          const page=await browser.newPage({viewport:{width:1440,height:900}});
-          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-          try{
-            await page.goto('http://127.0.0.1:4321/admin-demo/',{waitUntil:'domcontentloaded'});
-            const btn=page.getByRole('button',{name:/Start Demo|Iniciar demo|Empezar demo|Iniciar demostración|Probar demo|Comenzar demo/i});
-            await btn.first().waitFor({timeout:60000});
-            await page.screenshot({path:'qa-sveltia/login.png'});
-            await btn.first().click();
-            await page.getByText('Servicios',{exact:true}).first().waitFor({timeout:90000});
-            await page.screenshot({path:'qa-sveltia/editor.png'});
-            console.log('JY_SVELTIA_EDITOR',await page.locator('body').innerText());
-          } finally {
-            console.log('JY_SVELTIA_ERRORS',JSON.stringify(errors));
-            await writeFile('qa-sveltia/body.txt',await page.locator('body').innerText().catch(()=>''));await page.screenshot({path:'qa-sveltia/final.png'}).catch(()=>{});
-            await browser.close();
-          }
-          JS
+          node tools/sveltia-functional-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

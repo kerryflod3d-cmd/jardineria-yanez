@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { chromium } from '/tmp/jy-qa/node_modules/playwright/index.mjs';
+
+const base='http://127.0.0.1:4321', url=base+'/admin-demo/';
+const results=[], errors=[], blocked=[];
+await mkdir('qa-sveltia',{recursive:true});
+const browser=await chromium.launch({headless:true});
+const ctx=await browser.newContext({viewport:{width:1440,height:900}});
+const page=await ctx.newPage();
+page.setDefaultTimeout(12000);
+page.on('pageerror',e=>errors.push(String(e)));
+// The real CMS is loaded from its CDN. No external writes or GitHub credentials.
+await ctx.route('**/*',async r=>{
+ const req=r.request();
+ if(!req.url().startsWith(base+'/') && !['GET','HEAD','OPTIONS'].includes(req.method())){
+   blocked.push({url:req.url(),method:req.method()});return r.abort();
+ }
+ return r.continue();
+});
+const pause=()=>page.waitForTimeout(350);
+async function shot(name){await page.screenshot({path:'qa-sveltia/'+name+'.png',fullPage:true}).catch(()=>{})}
+async function check(name,fn){
+ try {const detail=await fn();results.push({name,status:'PASS',detail});console.log('PASS '+name+' '+JSON.stringify(detail??null));}
+ catch(e){results.push({name,status:'FAIL',detail:String(e)});console.log('FAIL '+name+' '+String(e));await shot('failure-'+results.length);console.log('JY_UI',JSON.stringify((await page.locator('body').innerText().catch(()=>'' )).slice(0,5000)));console.log('JY_CONTROLS',JSON.stringify(await page.locator('button,input,textarea,[role=button]').evaluateAll(els=>els.slice(0,100).map(e=>({tag:e.tagName,text:e.textContent?.trim().slice(0,70),label:e.getAttribute('aria-label'),title:e.getAttribute('title'),type:e.getAttribute('type'),value:e.value,disabled:e.disabled}))).catch(()=>[])));}
+}
+async function clickText(text){const loc=page.getByText(text,{exact:true});for(const l of await loc.all()){if(await l.isVisible()){await l.click();return;}}await loc.first().click()}
+async function dismiss(){
+ for(const re of [/Get Started|Comenzar|Empezar/i,/Continue|Continuar/i]){
+  const b=page.getByRole('button',{name:re}).first();if(await b.isVisible().catch(()=>false))await b.click().catch(()=>{});
+ }
+}
+async function start(p=page){
+ await p.goto(url,{waitUntil:'domcontentloaded'});
+ const b=p.getByRole('button',{name:/Start Demo|Iniciar demo|Empezar demo|Iniciar demostración|Probar demo|Comenzar demo/i}).first();
+ const collection=p.getByText('Página web',{exact:true}).first();
+ await Promise.race([b.waitFor({timeout:60000}).catch(()=>{}),collection.waitFor({timeout:60000}).catch(()=>{})]);
+ if(await b.isVisible().catch(()=>false))await b.click();
+ await collection.waitFor({timeout:60000});
+ if(p===page)await dismiss();
+}
+async function openEntry(collection,entry){
+ await start();
+ await clickText(collection);
+ await clickText(entry);
+ await pause();
+}
+async function fieldWithValue(value){
+ const l=page.locator('input:not([type=hidden]),textarea,[contenteditable=true]');
+ await page.waitForFunction(v=>[...document.querySelectorAll('input:not([type=hidden]),textarea,[contenteditable=true]')].some(e=>(e.value??e.textContent)===v),value,{timeout:15000});
+ for(const item of await l.all()){if(await item.evaluate((e,v)=>(e.value??e.textContent)===v,value)&&await item.isVisible())return item;}
+ throw Error('Campo visible no encontrado: '+value);
+}
+async function save(){
+ const b=page.getByRole('button',{name:/^(Save|Guardar|Publish|Publicar)( changes| entry| cambios| entrada)?$/i});
+ await b.first().waitFor();
+ for(const x of await b.all()){if(await x.isVisible()&&await x.isEnabled()){await x.click();break;}}
+ const confirm=page.getByRole('dialog').getByRole('button',{name:/^(Save|Guardar|Publish|Publicar|Confirm|Confirmar)$/i}).last();
+ if(await confirm.isVisible().catch(()=>false))await confirm.click();
+ await pause();await page.waitForTimeout(1000);
+}
+async function fieldEdit(collection,entry,oldValue,newValue){
+ await openEntry(collection,entry);
+ const f=await fieldWithValue(oldValue);await f.fill(newValue);
+ await save();
+ await openEntry(collection,entry);
+ await fieldWithValue(newValue);
+ return 'Guardado y comprobado tras recargar';
+}
+async function assetLibrary(){
+ await start();
+ const b=page.getByRole('button',{name:/^(Assets|Media|Media Library|Multimedia|Biblioteca de archivos|Archivos)$/i}).first();
+ const a=page.getByRole('link',{name:/^(Assets|Media|Media Library|Multimedia|Biblioteca de archivos|Archivos)$/i}).first();
+ if(await b.isVisible().catch(()=>false))await b.click();
+ else if(await a.isVisible().catch(()=>false))await a.click();
+ else {const icon=page.getByText('photo',{exact:true}).first();await icon.click();}
+ await pause();
+}
+async function upload(payload){
+ await assetLibrary();
+ const input=page.locator('input[type=file]').first();
+ if(await input.count()){await input.setInputFiles(payload);}
+ else{
+  const btn=page.getByRole('button',{name:/Upload|Subir|Cargar|Add files|Añadir archivos/i}).first();
+  const chooser=page.waitForEvent('filechooser',{timeout:10000});await btn.click();await (await chooser).setFiles(payload);
+ }
+ await page.waitForTimeout(1200);
+}
+async function storedFiles(){
+ return await page.evaluate(async()=>{
+  const root=await navigator.storage.getDirectory(), result=[];
+  async function walk(dir,prefix=''){for await(const [n,h] of dir.entries()){const path=prefix+n;if(h.kind==='directory')await walk(h,path+'/');else{const f=await h.getFile();result.push({path,size:f.size,type:f.type});}}}
+  await walk(root);return result;
+ });
+}
+try{
+ await check('Arranque real del editor y colecciones',async()=>{await start();await shot('editor');await page.getByText('Portada e introducción',{exact:true}).waitFor();await clickText('Servicios');for(const n of ['Mantención de césped','Poda ornamental','Retiro de Sarmientos y Escombros','Tala y despeje','Limpieza y perfilado de ligustinas'])await page.getByText(n,{exact:true}).first().waitFor();return '5 servicios visibles';});
+ await check('Edición de portada y persistencia tras recarga',()=>fieldEdit('Página web','Portada e introducción','Jardinería profesional en el Maule.','QA: jardines cuidados en el Maule.'));
+ await check('Edición de descripción de servicio y persistencia',()=>fieldEdit('Servicios','Mantención de césped','Corte, perfilado y cuidado periódico de prados.','QA: descripción de servicio editada.'));
+ await check('Edición de contacto y persistencia',()=>fieldEdit('Página web','Contacto y cobertura','jardineriayanez@icloud.com','qa@example.invalid'));
+ await check('Validación del teléfono inválido',async()=>{
+  await openEntry('Página web','Contacto y cobertura');const f=await fieldWithValue('+56932210427');await f.fill('123');await f.blur();
+  const b=page.getByRole('button',{name:/^(Save|Guardar|Publish|Publicar)( changes| entry| cambios| entrada)?$/i}).first();
+  if(await b.isEnabled().catch(()=>false)){await b.click();await pause();}
+  const validation=await page.getByText(/Usa el formato \+56 seguido de nueve dígitos/).count();
+  const invalid=await f.getAttribute('aria-invalid').catch(()=>null);
+  await openEntry('Página web','Contacto y cobertura');
+  await fieldWithValue('+56932210427');assert.ok(validation||invalid==='true'||await b.isDisabled().catch(()=>false),'No se observó señal de error');
+  return 'El valor inválido no persistió';
+ });
+ await check('Galería: elementos originales y orden inicial',async()=>{
+  await openEntry('Servicios','Mantención de césped');
+  const body=await page.locator('body').innerText();
+  const pos=Array.from({length:8},(_,i)=>body.indexOf('Fotografía del mantenimiento de césped, fotografía '+(i+1)));
+  assert.ok(pos.every(x=>x>=0),'Faltan resúmenes multimedia');assert.ok(pos.every((x,i)=>i===0||x>pos[i-1]),'Orden incorrecto');return '8 fotografías en orden';
+ });
+ await check('Subida de imagen JPEG y conversión a WebP',async()=>{
+  const bytes=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2000;c.height=1800;const x=c.getContext('2d');x.fillStyle='#567943';x.fillRect(0,0,2000,1800);return c.toDataURL('image/jpeg',.9).split(',')[1]});
+  await upload({name:'jy-qa-image.jpg',mimeType:'image/jpeg',buffer:Buffer.from(bytes,'base64')});
+  await page.waitForFunction(()=>document.body.innerText.includes('jy-qa-image'),{},{timeout:20000});
+  const fs=await storedFiles();const match=fs.find(f=>/jy-qa-image.*\.webp$/i.test(f.path));assert.ok(match,'No se encontró WebP transformado: '+JSON.stringify(fs.filter(f=>f.path.includes('jy-qa-image'))));return match;
+ });
+ await check('Subida de video MP4',async()=>{
+  const bytes=await readFile('public/media/poda-ornamental-01.mp4');
+  assert.ok(bytes.length<=26214400,'Video de prueba excede el límite');
+  await upload({name:'jy-qa-video.mp4',mimeType:'video/mp4',buffer:bytes});
+  await page.waitForFunction(()=>document.body.innerText.includes('jy-qa-video'),{},{timeout:20000});
+  const fs=await storedFiles();assert.ok(fs.some(f=>/jy-qa-video\.mp4$/i.test(f.path)),'No se encontró video guardado');return {bytes:bytes.length};
+ });
+ await check('Aislamiento de cambios frente a página pública',async()=>{
+  const response=await page.request.get(base+'/cms-demo/content/home.json');assert.equal((await response.json()).subtitle,'Jardinería profesional en el Maule.');
+  const pub=await page.request.get(base+'/');assert.ok((await pub.text()).includes('Jardinería profesional en el Maule.'));
+  const another=await browser.newContext();try{const p=await another.newPage();await p.goto(url);await p.getByRole('button',{name:/Start Demo|Iniciar demo|Empezar demo|Iniciar demostración|Probar demo|Comenzar demo/i}).first().waitFor({timeout:30000});}finally{await another.close();}
+  assert.equal(blocked.length,0,'Se detectó intento de escritura externa');return 'Contenido original intacto; sesión independiente sin cambios';
+ });
+ await check('Inicio del editor en móvil 390×844',async()=>{
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{const p=await mobile.newPage();await start(p);await p.screenshot({path:'qa-sveltia/mobile.png'});assert.ok(await p.getByText('Portada e introducción',{exact:true}).first().isVisible());}finally{await mobile.close();}return 'Colección inicial visible en móvil';
+ });
+}finally{
+ await shot('final');
+ const files=await storedFiles().catch(()=>[]);
+ console.log('JY_SVELTIA_RESULTS '+JSON.stringify({results,errors,blocked,storedFiles:files.length}));
+ await writeFile('qa-sveltia/results.json',JSON.stringify({results,errors,blocked,files},null,2));
+ await browser.close();
+}
+if(results.some(r=>r.status==='FAIL')||errors.length)process.exitCode=1;
