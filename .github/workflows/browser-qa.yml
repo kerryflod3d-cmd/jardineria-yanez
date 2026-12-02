@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -16,10 +16,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Auditoría de dependencias del lockfile
+        run: |
+          mkdir -p qa-artifacts
+          npm audit --json > qa-artifacts/npm-audit.json || true
+          node -e "const a=require('./qa-artifacts/npm-audit.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities)); for(const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name, v.severity, JSON.stringify(v.fixAvailable));"
       - name: Instalar navegador de pruebas
         run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
-          npx playwright install --with-deps chromium
+          mkdir -p /tmp/jy-qa
+          npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
+          ln -s /tmp/jy-qa/node_modules/playwright node_modules/playwright
+          /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
       - name: Ejecutar pruebas de navegador
         env:
           QA_LIVE_URL: https://jardineria-yanez-git-development-jy-03-kerryflod3d-cmd.vercel.app
@@ -30,11 +37,6 @@ jobs:
             sleep 1
           done
           node tools/browser-qa.mjs
-      - name: Auditoría de dependencias (informativa)
-        if: always()
-        run: |
-          mkdir -p qa-artifacts
-          npm audit --json > qa-artifacts/npm-audit.json || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
