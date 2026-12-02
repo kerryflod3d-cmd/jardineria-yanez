@@ -16,11 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.20.0'
+          node-version: '24.x'
           cache: npm
       - name: Generar candidato sin cambios forzados
         run: |
           mkdir -p qa-security
+          node --version
+          npm --version
           npm ci
           npm audit --json > qa-security/before.json || true
           node -e "const a=require('./qa-security/before.json'); if(!a.metadata?.vulnerabilities)process.exit(1); console.log('BASELINE',JSON.stringify(a.metadata.vulnerabilities));"
@@ -28,9 +30,10 @@ jobs:
           git diff --exit-code -- package.json
           npm ci
           npm audit --json > qa-security/after.json || true
-          node -e "const a=require('./qa-security/after.json');if(!a.metadata?.vulnerabilities)process.exit(1);console.log('CANDIDATE',JSON.stringify(a.metadata.vulnerabilities));for(const [k,v] of Object.entries(a.vulnerabilities||{})) console.log(k,v.severity,JSON.stringify(v.fixAvailable));"
+          node -e "const a=require('./qa-security/after.json');if(!a.metadata?.vulnerabilities)process.exit(1);console.log('CANDIDATE',JSON.stringify(a.metadata.vulnerabilities));for(const [k,v] of Object.entries(a.vulnerabilities||{})) console.log(k,v.severity,JSON.stringify(v.fixAvailable));if(a.metadata.vulnerabilities.total!==0)process.exit(1);"
           git diff --stat -- package-lock.json
           cp package-lock.json qa-security/package-lock.json
+          node -e "console.log('ASTRO',require('./node_modules/astro/package.json').version);console.log('ASTRO_ENGINES',JSON.stringify(require('./node_modules/astro/package.json').engines));"
       - name: Validar datos, pruebas y compilación
         run: npm run qa
       - name: Instalar navegador de auditoría aislado
