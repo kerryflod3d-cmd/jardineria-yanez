@@ -16,15 +16,15 @@ test('no genera consultas sin los tres datos requeridos', () => {
   assert.throws(() => buildWhatsAppInquiry({ name: 'Ana', service: 'Poda', message: '  ' }), TypeError);
 });
 
-test('la asesoría utiliza únicamente WhatsApp sin solicitar correo o teléfono', () => {
-  const contact = readFileSync('src/components/sections/Contact.astro', 'utf8');
-  assert.match(contact, /id="contact-name"/);
-  assert.match(contact, /id="contact-service"/);
+test('la cotización activa prepara WhatsApp sin pedir datos innecesarios', () => {
+  const contact = readFileSync('src/components/cinematic/Closing.astro', 'utf8');
+  assert.match(contact, /id="contact-form"/);
+  assert.match(contact, /name="name"/);
+  assert.match(contact, /name="locality"/);
   assert.match(contact, /name="message"/);
-  assert.match(contact, /services\.map/);
-  assert.match(contact, /window\.location\.assign\(whatsappUrl\(message\)\)/);
-  assert.match(contact, /Presiona Enviar/);
-  assert.doesNotMatch(contact, /formsubmit\.co|sendForm|id="contact-email"|id="contact-phone"/);
-  const testimonials = readFileSync('src/components/sections/Testimonials.astro', 'utf8');
-  assert.match(testimonials, /formsubmit\.co/);
+  assert.match(contact, /buildWhatsAppInquiry/);
+  assert.match(contact, /window\.location\.assign\('https:\/\/wa\.me\//);
+  assert.doesNotMatch(contact, /formsubmit\.co|name="email"|name="phone"/);
+  const reviews = readFileSync('src/components/cinematic/Reviews.astro', 'utf8');
+  assert.match(reviews, /formsubmit\.co/);
 });

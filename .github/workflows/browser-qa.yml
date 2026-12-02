@@ -28,8 +28,6 @@ jobs:
           ln -s /tmp/jy-qa/node_modules/playwright node_modules/playwright
           /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
       - name: Ejecutar pruebas de navegador
-        env:
-          QA_LIVE_URL: https://jardineria-yanez-git-development-jy-03-kerryflod3d-cmd.vercel.app
         run: |
           python3 -m http.server 4321 --bind 127.0.0.1 --directory dist > /tmp/jy-server.log 2>&1 &
           for attempt in $(seq 1 20); do
