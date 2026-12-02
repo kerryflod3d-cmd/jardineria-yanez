@@ -12,3 +12,6 @@ Panel de prueba: /admin-demo/. Sveltia 5.x utiliza el backend oficial test-repo 
 
 ## Siguiente decisión
 Evaluar la experiencia de uso. Antes de habilitar publicación remota: repositorio de contenido separado, autenticación y permisos mínimos, validación de referencias y formatos, límites de almacenamiento, procesamiento de variantes, preview Astro y rollback. No se han configurado secretos ni OAuth. No fusionar esta rama en main.
+
+## UX y criterios de aceptación
+La interfaz del CMS debe estar en español según el idioma del navegador o los ajustes del usuario; Sveltia ignora la antigua opción locale. Se incorporan ayudas contextualizadas, límites de texto, validación anticipada de contacto y selección de localidades conocidas. La portada y las galerías deben mantener su contenido después de guardar y recargar. La prueba móvil debe comprobar edición efectiva, no solo la carga. Los tiempos de laboratorio se registran como diagnóstico; no equivalen a experiencia en red móvil real. Antes de entregar, verificar sustitución de portada, incorporación de nuevos elementos, rechazo de archivos excesivos, recuperación de errores y vista previa fiel a Astro. No usar CSS interno frágil ni bifurcar Sveltia mientras su configuración oficial sea suficiente.

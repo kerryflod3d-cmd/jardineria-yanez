@@ -2,7 +2,6 @@
   "backend": {
     "name": "test-repo"
   },
-  "locale": "es",
   "site_url": "https://jardineria-yanez.vercel.app",
   "display_url": "https://jardineria-yanez.vercel.app",
   "media_folder": "/media",
@@ -34,47 +33,76 @@
             {
               "name": "headline1",
               "label": "Título — primera línea",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Primera línea del título principal. Máximo 50 caracteres.",
+              "pattern": [
+                "^[\\s\\S]{1,50}$",
+                "Escribe entre 1 y 50 caracteres."
+              ]
             },
             {
               "name": "headline2",
               "label": "Título — segunda línea",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Segunda línea del título principal. Máximo 50 caracteres.",
+              "pattern": [
+                "^[\\s\\S]{1,50}$",
+                "Escribe entre 1 y 50 caracteres."
+              ]
             },
             {
               "name": "subtitle",
               "label": "Subtítulo",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Frase breve debajo del título.",
+              "pattern": [
+                "^[\\s\\S]{1,140}$",
+                "Escribe entre 1 y 140 caracteres."
+              ]
             },
             {
               "name": "hero",
               "label": "Fotografía principal",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "introTitle",
               "label": "Título de presentación",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Presentación breve del negocio.",
+              "pattern": [
+                "^[\\s\\S]{1,160}$",
+                "Escribe entre 1 y 160 caracteres."
+              ]
             },
             {
               "name": "introText",
               "label": "Texto de presentación",
-              "widget": "text"
+              "widget": "text",
+              "hint": "Describe el negocio en hasta 500 caracteres.",
+              "pattern": [
+                "^[\\s\\S]{1,500}$",
+                "Escribe entre 1 y 500 caracteres."
+              ]
             },
             {
               "name": "introImage1",
               "label": "Fotografía de introducción 1",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "introImage2",
               "label": "Fotografía de introducción 2",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "closingImage",
               "label": "Fotografía de contacto",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             }
           ]
         },
@@ -88,29 +116,47 @@
               "label": "Teléfono de contacto",
               "widget": "string",
               "pattern": [
-                "^\\+56[0-9]{9}$",
-                "Usa el formato +56 seguido de nueve dígitos."
-              ]
+                "^\\+569[0-9]{8}$",
+                "Introduce un celular chileno: +569 seguido de 8 dígitos."
+              ],
+              "hint": "Ejemplo: +56912345678. Se utilizará para llamadas y WhatsApp."
             },
             {
               "name": "email",
               "label": "Correo electrónico",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Correo de contacto del negocio.",
+              "pattern": [
+                "^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+$",
+                "Introduce un correo válido."
+              ]
             },
             {
               "name": "instagram",
               "label": "Enlace de Instagram",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Enlace completo al perfil del negocio.",
+              "pattern": [
+                "^https://(www\\.)?instagram\\.com/[A-Za-z0-9_.]+/?$",
+                "Introduce un enlace HTTPS a un perfil de Instagram."
+              ]
             },
             {
               "name": "coverage",
               "label": "Localidades atendidas",
-              "widget": "list",
-              "field": {
-                "name": "name",
-                "label": "Localidad",
-                "widget": "string"
-              }
+              "widget": "select",
+              "hint": "Selecciona solo localidades que realmente atiendes. Si necesitas agregar otra, solicita la configuración de sus coordenadas.",
+              "multiple": true,
+              "options": [
+                "Retiro",
+                "Parral",
+                "Linares",
+                "Longaví",
+                "Copihue",
+                "Miraflores"
+              ],
+              "min": 1,
+              "max": 6
             }
           ]
         },
@@ -129,17 +175,32 @@
                 {
                   "name": "name",
                   "label": "Nombre",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Nombre de quien escribió la reseña.",
+                  "pattern": [
+                    "^[\\s\\S]{1,80}$",
+                    "Escribe entre 1 y 80 caracteres."
+                  ]
                 },
                 {
                   "name": "service",
                   "label": "Servicio",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Servicio contratado.",
+                  "pattern": [
+                    "^[\\s\\S]{1,100}$",
+                    "Escribe entre 1 y 100 caracteres."
+                  ]
                 },
                 {
                   "name": "quote",
                   "label": "Opinión",
-                  "widget": "text"
+                  "widget": "text",
+                  "hint": "Introduce únicamente una opinión auténtica y autorizada.",
+                  "pattern": [
+                    "^[\\s\\S]{1,800}$",
+                    "Escribe entre 1 y 800 caracteres."
+                  ]
                 },
                 {
                   "name": "rating",
@@ -149,7 +210,9 @@
                   "min": 1,
                   "max": 5
                 }
-              ]
+              ],
+              "hint": "Edita únicamente opiniones reales y autorizadas. Guardar en esta demo no publica nada.",
+              "max": 100
             }
           ]
         }
@@ -167,17 +230,28 @@
             {
               "name": "title",
               "label": "Nombre del servicio",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Nombre comercial del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,100}$",
+                "Escribe entre 1 y 100 caracteres."
+              ]
             },
             {
               "name": "description",
               "label": "Descripción",
-              "widget": "text"
+              "widget": "text",
+              "hint": "Descripción breve visible en la tarjeta del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,240}$",
+                "Escribe entre 1 y 240 caracteres."
+              ]
             },
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "gallery",
@@ -200,19 +274,28 @@
                       "label": "Video",
                       "value": "video"
                     }
-                  ]
+                  ],
+                  "hint": "Elige el tipo que corresponde al archivo."
                 },
                 {
                   "name": "file",
                   "label": "Archivo",
-                  "widget": "file"
+                  "widget": "file",
+                  "hint": "Fotos JPG, PNG o WebP; videos MP4. Máximo 25 MiB por archivo. Los videos no se comprimen automáticamente."
                 },
                 {
                   "name": "alt",
                   "label": "Descripción de la fotografía o video",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Describe qué aparece en la foto o video. Ayuda a quienes usan lectores de pantalla.",
+                  "pattern": [
+                    "^[\\s\\S]{1,240}$",
+                    "Escribe entre 1 y 240 caracteres."
+                  ]
                 }
-              ]
+              ],
+              "hint": "Usa los controles de orden para reorganizar los trabajos. Quitar un elemento de esta lista no elimina el archivo de la biblioteca.",
+              "max": 80
             }
           ]
         },
@@ -224,17 +307,28 @@
             {
               "name": "title",
               "label": "Nombre del servicio",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Nombre comercial del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,100}$",
+                "Escribe entre 1 y 100 caracteres."
+              ]
             },
             {
               "name": "description",
               "label": "Descripción",
-              "widget": "text"
+              "widget": "text",
+              "hint": "Descripción breve visible en la tarjeta del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,240}$",
+                "Escribe entre 1 y 240 caracteres."
+              ]
             },
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "gallery",
@@ -257,19 +351,28 @@
                       "label": "Video",
                       "value": "video"
                     }
-                  ]
+                  ],
+                  "hint": "Elige el tipo que corresponde al archivo."
                 },
                 {
                   "name": "file",
                   "label": "Archivo",
-                  "widget": "file"
+                  "widget": "file",
+                  "hint": "Fotos JPG, PNG o WebP; videos MP4. Máximo 25 MiB por archivo. Los videos no se comprimen automáticamente."
                 },
                 {
                   "name": "alt",
                   "label": "Descripción de la fotografía o video",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Describe qué aparece en la foto o video. Ayuda a quienes usan lectores de pantalla.",
+                  "pattern": [
+                    "^[\\s\\S]{1,240}$",
+                    "Escribe entre 1 y 240 caracteres."
+                  ]
                 }
-              ]
+              ],
+              "hint": "Usa los controles de orden para reorganizar los trabajos. Quitar un elemento de esta lista no elimina el archivo de la biblioteca.",
+              "max": 80
             }
           ]
         },
@@ -281,17 +384,28 @@
             {
               "name": "title",
               "label": "Nombre del servicio",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Nombre comercial del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,100}$",
+                "Escribe entre 1 y 100 caracteres."
+              ]
             },
             {
               "name": "description",
               "label": "Descripción",
-              "widget": "text"
+              "widget": "text",
+              "hint": "Descripción breve visible en la tarjeta del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,240}$",
+                "Escribe entre 1 y 240 caracteres."
+              ]
             },
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "gallery",
@@ -314,19 +428,28 @@
                       "label": "Video",
                       "value": "video"
                     }
-                  ]
+                  ],
+                  "hint": "Elige el tipo que corresponde al archivo."
                 },
                 {
                   "name": "file",
                   "label": "Archivo",
-                  "widget": "file"
+                  "widget": "file",
+                  "hint": "Fotos JPG, PNG o WebP; videos MP4. Máximo 25 MiB por archivo. Los videos no se comprimen automáticamente."
                 },
                 {
                   "name": "alt",
                   "label": "Descripción de la fotografía o video",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Describe qué aparece en la foto o video. Ayuda a quienes usan lectores de pantalla.",
+                  "pattern": [
+                    "^[\\s\\S]{1,240}$",
+                    "Escribe entre 1 y 240 caracteres."
+                  ]
                 }
-              ]
+              ],
+              "hint": "Usa los controles de orden para reorganizar los trabajos. Quitar un elemento de esta lista no elimina el archivo de la biblioteca.",
+              "max": 80
             }
           ]
         },
@@ -338,17 +461,28 @@
             {
               "name": "title",
               "label": "Nombre del servicio",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Nombre comercial del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,100}$",
+                "Escribe entre 1 y 100 caracteres."
+              ]
             },
             {
               "name": "description",
               "label": "Descripción",
-              "widget": "text"
+              "widget": "text",
+              "hint": "Descripción breve visible en la tarjeta del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,240}$",
+                "Escribe entre 1 y 240 caracteres."
+              ]
             },
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "gallery",
@@ -371,19 +505,28 @@
                       "label": "Video",
                       "value": "video"
                     }
-                  ]
+                  ],
+                  "hint": "Elige el tipo que corresponde al archivo."
                 },
                 {
                   "name": "file",
                   "label": "Archivo",
-                  "widget": "file"
+                  "widget": "file",
+                  "hint": "Fotos JPG, PNG o WebP; videos MP4. Máximo 25 MiB por archivo. Los videos no se comprimen automáticamente."
                 },
                 {
                   "name": "alt",
                   "label": "Descripción de la fotografía o video",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Describe qué aparece en la foto o video. Ayuda a quienes usan lectores de pantalla.",
+                  "pattern": [
+                    "^[\\s\\S]{1,240}$",
+                    "Escribe entre 1 y 240 caracteres."
+                  ]
                 }
-              ]
+              ],
+              "hint": "Usa los controles de orden para reorganizar los trabajos. Quitar un elemento de esta lista no elimina el archivo de la biblioteca.",
+              "max": 80
             }
           ]
         },
@@ -395,17 +538,28 @@
             {
               "name": "title",
               "label": "Nombre del servicio",
-              "widget": "string"
+              "widget": "string",
+              "hint": "Nombre comercial del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,100}$",
+                "Escribe entre 1 y 100 caracteres."
+              ]
             },
             {
               "name": "description",
               "label": "Descripción",
-              "widget": "text"
+              "widget": "text",
+              "hint": "Descripción breve visible en la tarjeta del servicio.",
+              "pattern": [
+                "^[\\s\\S]{1,240}$",
+                "Escribe entre 1 y 240 caracteres."
+              ]
             },
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image"
+              "widget": "image",
+              "hint": "Selecciona una foto nítida. El CMS optimiza las imágenes al subirlas; el encuadre definitivo se revisará en la vista previa."
             },
             {
               "name": "gallery",
@@ -428,23 +582,37 @@
                       "label": "Video",
                       "value": "video"
                     }
-                  ]
+                  ],
+                  "hint": "Elige el tipo que corresponde al archivo."
                 },
                 {
                   "name": "file",
                   "label": "Archivo",
-                  "widget": "file"
+                  "widget": "file",
+                  "hint": "Fotos JPG, PNG o WebP; videos MP4. Máximo 25 MiB por archivo. Los videos no se comprimen automáticamente."
                 },
                 {
                   "name": "alt",
                   "label": "Descripción de la fotografía o video",
-                  "widget": "string"
+                  "widget": "string",
+                  "hint": "Describe qué aparece en la foto o video. Ayuda a quienes usan lectores de pantalla.",
+                  "pattern": [
+                    "^[\\s\\S]{1,240}$",
+                    "Escribe entre 1 y 240 caracteres."
+                  ]
                 }
-              ]
+              ],
+              "hint": "Usa los controles de orden para reorganizar los trabajos. Quitar un elemento de esta lista no elimina el archivo de la biblioteca.",
+              "max": 80
             }
           ]
         }
       ]
     }
-  ]
+  ],
+  "app_title": "Jardinería Yáñez · Administración",
+  "logo": {
+    "src": "/media/logo.webp",
+    "show_in_header": true
+  }
 }
