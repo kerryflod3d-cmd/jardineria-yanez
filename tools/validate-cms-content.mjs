@@ -2,7 +2,7 @@ import { readFileSync, lstatSync, realpathSync, openSync, readSync, closeSync } 
 import { resolve, sep } from 'node:path';
 import { CONTENT_IDS, validateContent, matchesSignature, MAX_MEDIA_BYTES } from '../src/lib/cms-content.mjs';
 const root=resolve('public'), mediaRoot=realpathSync(resolve(root,'media'));
-const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve(root,'cms-demo/content',id+'.json'),'utf8'))]));
+const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve('src/content',id+'.json'),'utf8'))]));
 const {errors,references}=validateContent(data);
 for(const ref of references){
  try{

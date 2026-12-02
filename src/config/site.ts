@@ -1,12 +1,14 @@
+import contact from '../content/contact.json';
+
 export const site = {
   name: 'Jardinería Yáñez',
   url: (process.env.SITE_URL || 'https://jardineria-yanez.vercel.app').replace(/\/$/,''),
   description: 'Servicios de jardinería, mantención de césped, poda y cuidado de áreas verdes en Retiro, Linares, Parral y sectores cercanos de la Región del Maule.',
-  phoneLabel: '+56 9 3221 0427',
-  phoneE164: '+56932210427',
-  whatsappNumber: '56932210427',
-  email: 'jardineriayanez@icloud.com',
-  instagram: 'https://www.instagram.com/jardineria_yanez/',
+  phoneLabel: contact.phone.replace(/^(\+56)(9)(\d{4})(\d{4})$/, '$1 $2 $3 $4'),
+  phoneE164: contact.phone,
+  whatsappNumber: contact.phone.slice(1),
+  email: contact.email,
+  instagram: contact.instagram,
   locality: 'Retiro',
   region: 'Región del Maule',
   country: 'CL',

@@ -22,7 +22,7 @@ try{
   try{
    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
    await ctx.route('https://wa.me/**',r=>r.abort());await ctx.route('https://formsubmit.co/**',r=>r.abort());
-   await page.goto(base+'/cms-preview/',{waitUntil:'domcontentloaded'});
+   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
    const img=page.locator('.jy-hero picture img');await img.evaluate(el=>el.decode());
    assert.equal(await img.evaluate(el=>new URL(el.currentSrc).pathname),photo.variants[hero].path);
    await page.locator('[data-gallery="cesped"]').click();

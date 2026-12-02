@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url);
 import { CONTENT_IDS, validateContent, matchesSignature, MAX_MEDIA_BYTES } from '../src/lib/cms-content.mjs';
 const root=resolve('public'), mediaRoot=realpathSync(resolve(root,'media'));
 const target=resolve(root,'cms-generated');
-const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve(root,'cms-demo/content',id+'.json'),'utf8'))]));
+const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve('src/content',id+'.json'),'utf8'))]));
 const {errors,references}=validateContent(data);
 if(errors.length)throw Error(errors.join('\n'));
 const auto=process.argv.includes('--auto');

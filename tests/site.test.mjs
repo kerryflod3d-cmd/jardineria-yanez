@@ -5,7 +5,7 @@ import { CONTENT_IDS, SERVICE_IDS, validateContent } from '../src/lib/cms-conten
 import { makeSnapshot } from '../src/lib/cms-snapshot.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const load = () => Object.fromEntries(CONTENT_IDS.map(id => [id, JSON.parse(read('public/cms-demo/content/' + id + '.json'))]));
+const load = () => Object.fromEntries(CONTENT_IDS.map(id => [id, JSON.parse(read('src/content/' + id + '.json'))]));
 const hasFile = path => existsSync(new URL('../public' + path, import.meta.url));
 
 test('la portada consume los datos editoriales, con archivos existentes y orden intacto', () => {

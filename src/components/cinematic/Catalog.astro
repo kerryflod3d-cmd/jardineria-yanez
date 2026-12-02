@@ -1,7 +1,5 @@
 ---
-import { services,mediaPath,posterPath } from '../../data/services';
-const shortDescriptions: Record<string,string> = {cesped:'Corte, perfilado y cuidado periódico de prados.',poda:'Poda y formación de arbustos, árboles y especies ornamentales.',retiro:'Retiro de ramas, escombros y residuos.',arboles:'Evaluación y ejecución de trabajos de tala y despeje.',ligustrinas:'Mantención de cercos vivos, veredas y senderos.'};
-const entries=Astro.props.editorial?.services??services.map(s=>({...s,description:shortDescriptions[s.id]??s.description,cover:`/media/${s.cover}-560.webp`,media:s.media.map(m=>({type:m.type,alt:m.alt,src:mediaPath(m,1600),thumb:m.type==='video'?posterPath(m):mediaPath(m),poster:m.type==='video'?posterPath(m):null}))}));
+const entries=Astro.props.editorial.services;
 ---
 <section data-entries={JSON.stringify(entries)} class="jy-catalog" id="servicios" aria-labelledby="jy-catalog-title">
  <header><span>02 — Nuestros servicios</span><h2 id="jy-catalog-title">Soluciones para tus áreas verdes.</h2></header>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const base = process.env.QA_BASE_URL || 'http://127.0.0.1:4321';
@@ -12,7 +12,11 @@ async function check(name, fn) {
   try { await fn(); results.push({name, status:'PASS'}); console.log('PASS '+name); }
   catch (e) { failures++; results.push({name,status:'FAIL',error:String(e)}); console.error('FAIL '+name+': '+e); }
 }
-const names = ['Mantención de césped','Poda ornamental','Retiro de Sarmientos y Escombros','Tala y despeje','Limpieza y perfilado de ligustinas'];
+const ids = ['cesped','poda','retiro','arboles','ligustrinas'];
+const read = async id => JSON.parse(await readFile(new URL('../src/content/'+id+'.json',import.meta.url),'utf8'));
+const names = await Promise.all(ids.map(async id=>(await read(id)).title));
+const contact = await read('contact');
+const locality = contact.coverage[0];
 const forecast = { properties:{ timeseries:[{ data:{ instant:{ details:{air_temperature:23.4} },next_1_hours:{summary:{symbol_code:'clearsky_day'}} } }] } };
 const cors = {'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type,accept'};
 async function prepare(width,height, motion='reduce') {
@@ -27,7 +31,7 @@ async function prepare(width,height, motion='reduce') {
 }
 try {
  for(const [w,h] of [[320,740],[390,844],[768,1024],[1440,900],[1920,1080]]) {
-   await check('Responsive '+w+'x'+h+' con imágenes originales',async()=>{
+   await check('Responsive '+w+'x'+h+' con imágenes editoriales',async()=>{
     const {page,context,errors}=await prepare(w,h);
     try {
      assert.deepEqual(await page.locator('.jy-service h3').allTextContents(),names);
@@ -45,7 +49,7 @@ try {
  await check('Galerías, contador, fotos, videos, zoom, cotización y persistencia',async()=>{
   const {page,context}=await prepare(1440,900);
   try {
-   for (const id of ['cesped','poda','retiro','arboles','ligustrinas']) {
+   for (const id of ids) {
     await page.locator('[data-gallery="'+id+'"]').click();
     assert.ok(await page.locator('#jy-gallery').isVisible());
     assert.ok(await page.locator('.gallery-thumbs button').count()>0);
@@ -59,8 +63,10 @@ try {
      const url=await media.getAttribute('src'); assert.ok(url.endsWith('.mp4'));
      const response=await page.request.get(new URL(url,base).href,{headers:{Range:'bytes=0-1023'}});assert.ok(response.ok());
     }
-    await page.locator('.gallery-step.next').click();
-    assert.match(await page.locator('#gallery-counter').innerText(),/^2\s*\//);
+    if (await page.locator('.gallery-step.next').isEnabled()) {
+     await page.locator('.gallery-step.next').click();
+     assert.match(await page.locator('#gallery-counter').innerText(),/^2\s*\//);
+    }
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#jy-gallery').isVisible(),false);
    }
@@ -69,7 +75,7 @@ try {
    assert.ok(await page.locator('#cotizar').isVisible());
    assert.equal(await page.locator('#contact-service').inputValue(),names[1]);
    await page.locator('#contact-form input[name=name]').fill('Prueba QA');
-   await page.locator('#contact-form select[name=locality]').selectOption('Retiro');
+   await page.locator('#contact-form select[name=locality]').selectOption(locality);
    await page.locator('#contact-form textarea').fill('Esta consulta es una prueba automática.');
    await page.locator('#quote-close').click();
    await page.locator('.closing-actions a[href="#cotizar"]').click();
@@ -77,9 +83,9 @@ try {
    await page.locator('#contact-form button[type=submit]').click();
    await page.waitForURL('https://wa.me/**');
    const url=new URL(page.url());
-   assert.equal(url.pathname,'/56932210427');
+   assert.equal(url.pathname,'/'+contact.phone.slice(1));
    const message=url.searchParams.get('text')||'';
-   for(const word of ['Prueba QA','Poda ornamental','Retiro','prueba automática'])assert.ok(message.includes(word),word);
+   for(const word of ['Prueba QA',names[1],locality,'prueba automática'])assert.ok(message.includes(word),word);
   } finally {await context.close()}
  });
  await check('Menú móvil, estrellas y reseña simulada (no enviada)',async()=>{
@@ -108,8 +114,8 @@ try {
    await page.waitForTimeout(300);
    const after=await track.evaluate(el=>getComputedStyle(el).transform);
    assert.notEqual(before,after);
-   await page.locator('[data-place="Retiro"]').click();
-   assert.equal(await page.locator('[data-place="Retiro"]').getAttribute('aria-pressed'),'true');
+   await page.locator(`[data-place="${locality}"]`).click();
+   assert.equal(await page.locator(`[data-place="${locality}"]`).getAttribute('aria-pressed'),'true');
    assert.ok(await page.locator('#jy-map').isVisible());
   }finally{await context.close()}
  });

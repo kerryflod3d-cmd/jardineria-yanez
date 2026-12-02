@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONTENT_IDS, validateContent, matchesSignature } from '../src/lib/cms-content.mjs';
-const load=()=>Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(new URL('../public/cms-demo/content/'+id+'.json',import.meta.url),'utf8'))]));
+const load=()=>Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(new URL('../src/content/'+id+'.json',import.meta.url),'utf8'))]));
 test('CMS: contenido inicial válido con cinco galerías',()=>{const d=load(),v=validateContent(d);assert.deepEqual(v.errors,[]);assert.ok(v.references.length>0);assert.ok(d.cesped.gallery.length>0);});
 for(const [name,mutate,field] of [
  ['ruta fuera de biblioteca',d=>d.home.hero='/media/../secret.webp','home.hero'],
  ['URL externa',d=>d.home.hero='https://example.com/img.webp','home.hero'],
  ['archivo ejecutable',d=>d.cesped.gallery[0].file='/media/test.svg','cesped.gallery.0.file'],
- ['tipo de archivo incorrecto',d=>d.poda.gallery[0].file='/media/test.webp','poda.gallery.0.file'],
+ ['tipo de archivo incorrecto',d=>{d.poda.gallery[0].kind='video';d.poda.gallery[0].file='/media/test.webp';},'poda.gallery.0.file'],
  ['galería vacía',d=>d.cesped.gallery=[],'cesped.gallery'],
  ['archivo repetido',d=>{d.cesped.gallery=[d.cesped.gallery[0],d.cesped.gallery[0]];},'cesped.gallery.1.file'],
  ['teléfono incorrecto',d=>d.contact.phone='123','contact.phone'],

@@ -1,11 +1,12 @@
-name: JY-04C Procesamiento multimedia
+name: Procesamiento multimedia
 on:
   pull_request:
     branches: [main]
     paths:
       - 'tools/cms-media*'
       - 'src/lib/cms-snapshot.mjs'
-      - 'src/pages/cms-preview.astro'
+      - 'src/pages/index.astro'
+      - 'src/content/**'
       - '.github/workflows/cms-media.yml'
   workflow_dispatch:
 permissions:
@@ -37,9 +38,8 @@ jobs:
           sha256sum public/media/qa-new-photo.jpg public/media/qa-new-video.mp4 > /tmp/jy-originals.sha
       - name: Procesar nuevas cargas sin modificar originales
         run: |
-          node tools/cms-media-process.mjs /media/qa-new-photo.jpg /media/qa-new-video.mp4
-          sha256sum -c /tmp/jy-originals.sha
           npm run build
+          sha256sum -c /tmp/jy-originals.sha
       - name: Instalar navegador
         run: |
           npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
@@ -47,7 +47,7 @@ jobs:
       - name: Comprobar variantes reales en Astro
         run: |
           python3 -m http.server 4321 --bind 127.0.0.1 --directory dist >/tmp/jy-media.log 2>&1 &
-          for attempt in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4321/cms-preview/ >/dev/null && break; sleep 1; done
+          for attempt in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4321/ >/dev/null && break; sleep 1; done
           node tools/cms-media-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
