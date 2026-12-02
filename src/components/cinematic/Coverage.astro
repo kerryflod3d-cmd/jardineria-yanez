@@ -4,7 +4,7 @@ import { coverage } from '../../data/coverage';
 ---
 <section class="jy-coverage" id="cobertura" aria-labelledby="coverage-title">
  <div class="coverage-copy"><span class="jy-eyebrow">04 — Cobertura</span><h2 id="coverage-title">Trabajamos cerca de ti.</h2><p>Retiro y localidades cercanas de la Región del Maule.</p><div class="places" aria-label="Localidades atendidas">{coverage.map(place=><button type="button" data-place={place} aria-pressed="false">{place}</button>)}</div><Action href="#contacto">Consultar cobertura</Action></div>
- <div class="map-shell"><div class="map-top"><span>REGIÓN DEL MAULE · CHILE</span><a href="https://www.openstreetmap.org/#map=10/-36.0/-71.72" target="_blank" rel="noopener noreferrer">Abrir en OpenStreetMap</a></div><div id="jy-map" aria-label="Mapa interactivo de cobertura"></div><p id="map-status" role="status">Cargando mapa de cobertura…</p><noscript><p>Consulta las localidades en el listado o abre OpenStreetMap.</p></noscript></div>
+ <div class="map-shell"><div class="map-top"><span>REGIÓN DEL MAULE · CHILE</span><a href="https://www.openstreetmap.org/#map=10/-36.0/-71.72" target="_blank" rel="noopener noreferrer">Abrir en OpenStreetMap</a></div><div id="jy-map" role="region" aria-label="Mapa interactivo de cobertura"></div><p id="map-status" role="status">Cargando mapa de cobertura…</p><noscript><p>Consulta las localidades en el listado o abre OpenStreetMap.</p></noscript></div>
 </section>
 <script is:inline>
 (()=>{
