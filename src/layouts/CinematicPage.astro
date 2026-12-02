@@ -1,0 +1,39 @@
+---
+import Header from '../components/cinematic/Header.astro';
+import Hero from '../components/cinematic/Hero.astro';
+import Intro from '../components/cinematic/Intro.astro';
+import Catalog from '../components/cinematic/Catalog.astro';
+import Reviews from '../components/cinematic/Reviews.astro';
+import Coverage from '../components/cinematic/Coverage.astro';
+import Closing from '../components/cinematic/Closing.astro';
+import Footer from '../components/cinematic/Footer.astro';
+import { site } from '../config/site';
+import { coverage } from '../data/coverage';
+const { preview=false }=Astro.props;
+const title='Jardinería Yáñez | Jardinería profesional en el Maule';
+const schema={'@context':'https://schema.org','@type':'LandscapingBusiness',name:site.name,url:site.url,description:site.description,telephone:site.phoneE164,email:site.email,image:new URL('/og-cover.jpg',site.url).href,areaServed:coverage,address:{'@type':'PostalAddress',addressLocality:site.locality,addressRegion:site.region,addressCountry:site.country}};
+---
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101c13"/><meta name="description" content={site.description}/><meta name="robots" content={preview?'noindex,nofollow':'index,follow'}/><link rel="canonical" href={site.url+'/'}/><link rel="icon" href="/media/logo.webp" type="image/webp"/><link rel="sitemap" href="/sitemap.xml"/>
+<meta property="og:type" content="website"/><meta property="og:locale" content="es_CL"/><meta property="og:title" content={title}/><meta property="og:description" content={site.description}/><meta property="og:url" content={site.url}/><meta property="og:image" content={site.url+'/og-cover.jpg'}/><meta property="og:site_name" content={site.name}/><meta name="twitter:card" content="summary_large_image"/>
+<title>{title}</title><script type="application/ld+json" set:html={JSON.stringify(schema)}/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<Header/><main id="contenido"><Hero/><Intro/><Catalog/><Reviews/><Coverage/><Closing/></main><Footer/>
+</body>
+</html>
+<script>
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+if(!reduced.matches&&'IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('jy-revealed');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.jy-intro,.jy-service,.reviews-grid,.review-box,.jy-coverage,.signature').forEach(el=>io.observe(el))}
+document.querySelectorAll<HTMLElement>('.jy-action').forEach(el=>{const text=el.textContent?.trim();if(!text||el.children.length)return;el.setAttribute('aria-label',text);const outer=document.createElement('span');outer.className='jy-letter-label';outer.setAttribute('aria-hidden','true');let n=0;text.split(' ').forEach((word,i)=>{if(i)outer.append(' ');const w=document.createElement('span');w.className='jy-letter-word';for(const letter of word){const slot=document.createElement('span');slot.className='jy-letter-slot';const stack=document.createElement('span');stack.className='jy-letter-stack';stack.style.setProperty('--delay',Math.min(n++,22)*9+'ms');for(let j=0;j<2;j++){const line=document.createElement('span');line.textContent=letter;stack.append(line)}slot.append(stack);w.append(slot)}outer.append(w)});el.replaceChildren(outer)});
+document.querySelectorAll<HTMLFormElement>('#contact-form,#review-form').forEach(form=>{form.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input:not([type=hidden]):not([type=radio]):not([name=_honey]),select,textarea').forEach((field,i)=>{const error=document.createElement('span');error.className='jy-error';error.id=form.id+'-field-'+i+'-error';error.hidden=true;field.insertAdjacentElement('afterend',error);field.setAttribute('aria-describedby',error.id);function validate(){const invalid=!field.validity.valid;field.setAttribute('aria-invalid',String(invalid));error.hidden=!invalid;error.textContent=invalid?field.validationMessage:''}field.addEventListener('invalid',validate);field.addEventListener('blur',()=>{if(field.value||field.getAttribute('aria-invalid')==='true')validate()});field.addEventListener('input',()=>{if(field.getAttribute('aria-invalid')==='true')validate()});form.addEventListener('reset',()=>{field.removeAttribute('aria-invalid');error.hidden=true})})});
+</script>
+<style is:global>
+:root{--jy-serif:'Cormorant Garamond',Georgia,serif;--jy-sans:Inter,Arial,sans-serif;--jy-pad:clamp(20px,5.6vw,108px);scroll-behavior:smooth;scroll-padding-top:118px;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101c13;color:#eae6da;font:400 15px/1.6 var(--jy-sans);overflow-x:clip}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button{cursor:pointer}img{display:block;max-width:100%}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #c6d791;outline-offset:3px}::selection{background:#c6d791;color:#101c13}.skip{position:fixed;top:-100px;left:12px;background:#eae6da;color:#101c13;padding:12px;z-index:100}.skip:focus{top:12px}.jy-eyebrow{font:600 10px/1.5 var(--jy-sans);text-transform:uppercase;letter-spacing:.2em;color:#c6d791}.jy-reviews .jy-eyebrow{color:#52633c}.jy-reviews{color-scheme:light}form label>input:not([type=radio]),form label>select,form label>textarea{display:block;width:100%;min-height:46px;border:1px solid #89947580;border-radius:0;background:transparent;color:inherit;padding:10px 12px;margin-top:5px}form label>textarea{resize:vertical}select option{background:#101c13;color:#eae6da}.jy-reviews select option{background:#eae6da;color:#152017}.jy-error{display:block;font-size:11px;color:#f7bdac;margin-top:3px}.jy-reviews .jy-error{color:#a42b21}.jy-error[hidden]{display:none}html:has(dialog[open]){overflow:hidden}.jy-letter-label{display:inline-block;white-space:normal}.jy-letter-word{display:inline-block;white-space:nowrap}.jy-letter-slot{display:inline-block;height:1.25em;overflow:hidden;vertical-align:bottom}.jy-letter-stack{display:flex;flex-direction:column;transition:transform .38s cubic-bezier(.22,.75,.2,1);transition-delay:var(--delay)}.jy-letter-stack span{height:1.25em;line-height:1.25em}.jy-action:hover .jy-letter-stack,.jy-action:focus-visible .jy-letter-stack{transform:translateY(-50%)}.jy-revealed{animation:jy-enter .7s ease-out both}@keyframes jy-enter{from{opacity:.5;translate:0 14px}to{opacity:1;translate:0 0}}
+@media(max-width:600px){:root{scroll-padding-top:110px}.jy-action{max-width:100%}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
