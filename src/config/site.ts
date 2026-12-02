@@ -1,5 +1,6 @@
 import contact from '../content/contact.json';
 
+// Los datos de contacto proceden del CMS; los metadatos técnicos se mantienen aquí.
 export const site = {
   name: 'Jardinería Yáñez',
   url: (process.env.SITE_URL || 'https://jardineria-yanez.vercel.app').replace(/\/$/,''),

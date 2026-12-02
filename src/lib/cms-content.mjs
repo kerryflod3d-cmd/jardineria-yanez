@@ -1,14 +1,17 @@
-// Candidate content boundary. Does not read credentials or execute editorial data.
+// Contrato de datos entre Pages CMS y Astro. No ejecuta contenido editorial.
 export const SERVICE_IDS = Object.freeze(['cesped','poda','retiro','arboles','ligustrinas']);
 export const CONTENT_IDS = Object.freeze(['home','contact','reviews',...SERVICE_IDS]);
+// El mapa admite únicamente localidades con coordenadas conocidas.
 export const COVERAGE = Object.freeze(['Retiro','Parral','Linares','Longaví','Copihue','Miraflores']);
 export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+// Acumula errores y referencias para comprobar el contenido antes de publicarlo.
 export function validateContent(data){
  const errors=[], references=[];
  const err=(p,m)=>errors.push(p+': '+m);
  function text(v,p,max=500){if(typeof v!=='string'||!v.trim()||v.length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v??''))err(p,'texto obligatorio, máximo '+max+' caracteres');}
  function keys(v,p,allowed){if(!object(v)){err(p,'objeto requerido');return false;}for(const k of Object.keys(v))if(!allowed.includes(k))err(p+'.'+k,'campo no permitido');return true;}
+ // Solo se admiten rutas locales de la biblioteca; se excluyen URLs externas y rutas relativas.
  function media(v,p,kind){if(typeof v!=='string'||!/^\/media\/[a-z0-9][a-z0-9_-]*\.(webp|jpe?g|png|mp4)$/i.test(v)){err(p,'ruta de multimedia local no válida');return;}if(kind==='image'&&/\.mp4$/i.test(v)||kind==='video'&&!/\.mp4$/i.test(v)){err(p,'extensión incompatible');return;}references.push({path:v,kind,field:p});}
  if(!keys(data,'contenido',CONTENT_IDS))return {errors,references};
  const h=data.home;
@@ -38,6 +41,7 @@ export function validateContent(data){
  }
  return {errors,references};
 }
+// Verifica los bytes iniciales del archivo, no solo su extensión.
 export function matchesSignature(bytes,kind,path){
  if(!(bytes instanceof Uint8Array))return false;
  const ascii=(a,b)=>String.fromCharCode(...bytes.slice(a,b));

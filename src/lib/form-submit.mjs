@@ -2,10 +2,12 @@ export class SubmissionError extends Error {
   constructor(message) { super(message); this.name = 'SubmissionError'; }
 }
 
+// Una respuesta HTTP correcta no basta: el proveedor debe confirmar la recepción.
 export function isFormSubmitSuccess(response, data) {
   return response.ok && (data?.success === true || data?.success === 'true');
 }
 
+// El tiempo límite evita que la interfaz quede bloqueada si el proveedor no responde.
 export async function sendForm(action, values, { fetcher = fetch, timeoutMs = 15000 } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);

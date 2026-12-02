@@ -1,5 +1,6 @@
 # Pages CMS — Jardinería Yáñez
-# Los editores solo administran los contenidos declarados y la biblioteca.
+# Define los campos editoriales y la biblioteca que expone Pages CMS.
+# Mantener las rutas y los límites de campos alineados con src/lib/cms-content.mjs.
 media:
   input: public/media
   output: /media

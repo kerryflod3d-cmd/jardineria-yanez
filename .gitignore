@@ -27,3 +27,10 @@ pnpm-debug.log*
 .cms-tools/
 public/cms-generated/
 public/.cms-stage-*/
+
+# Informes locales de auditoría y pruebas
+qa-artifacts/
+qa-cms-media/
+qa-cms-publication/
+qa-lighthouse/
+qa-security/

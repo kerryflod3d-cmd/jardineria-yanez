@@ -4,6 +4,7 @@ import { CONTENT_IDS, validateContent, matchesSignature, MAX_MEDIA_BYTES } from 
 const root=resolve('public'), mediaRoot=realpathSync(resolve(root,'media'));
 const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve('src/content',id+'.json'),'utf8'))]));
 const {errors,references}=validateContent(data);
+// Valida que cada referencia exista en la biblioteca y no sea un enlace fuera de ella.
 for(const ref of references){
  try{
  const file=resolve(root,ref.path.slice(1)), stat=lstatSync(file);

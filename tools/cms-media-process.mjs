@@ -1,5 +1,5 @@
-// Experimental media processor. It never overwrites original editorial files.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, lstatSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs';
+// Procesamiento multimedia de compilación. Nunca sobrescribe los originales.
+import { readFileSync, writeFileSync, existsSync, realpathSync, lstatSync, mkdtempSync, renameSync, rmSync, statSync } from 'node:fs';
 import { resolve, sep, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -13,6 +13,7 @@ const {errors,references}=validateContent(data);
 if(errors.length)throw Error(errors.join('\n'));
 const auto=process.argv.includes('--auto');
 const chosen=process.argv.slice(2).filter(p=>p!=='--auto');
+// Los archivos originales homologados se identifican por su hash Git y no se recomprimen.
 const baseline=JSON.parse(readFileSync(new URL('./cms-optimized-originals.json',import.meta.url),'utf8'));
 const gitHash=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 const refs=[...new Map(references.map(ref=>[ref.path,ref])).values()].filter(ref=>{
@@ -22,6 +23,7 @@ const refs=[...new Map(references.map(ref=>[ref.path,ref])).values()].filter(ref
  return gitHash(bytes)!==baseline[ref.path];
 });
 if(chosen.some(p=>!refs.some(r=>r.path===p)))throw Error('Solo se procesan rutas multimedia referenciadas por contenido válido');
+// Solo se instalan las herramientas de conversión cuando hay medios nuevos que procesar.
 let ffmpeg='ffmpeg',ffprobe='ffprobe';
 if(refs.length){
  try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});execFileSync(ffprobe,['-version'],{stdio:'ignore'});}
@@ -37,8 +39,10 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,24);
 const run=(exe,args,timeout=180000)=>execFileSync(exe,args,{timeout,maxBuffer:2*1024*1024,stdio:['ignore','pipe','pipe']});
 const probe=file=>JSON.parse(run(ffprobe,['-v','error','-protocol_whitelist','file,pipe','-show_format','-show_streams','-of','json',file],30000).toString());
 const ff=(input,args,out)=>run(ffmpeg,['-hide_banner','-loglevel','error','-nostdin','-y','-threads','2','-protocol_whitelist','file,pipe','-i',input,...args,out]);
+// Construye los derivados en un directorio temporal para no dejar resultados parciales.
 const stage=mkdtempSync(join(root,'.cms-stage-')), manifest={version:1,assets:{}};
 function imageDims(file){const v=probe(file).streams.find(s=>s.codec_type==='video');if(!v?.width||!v?.height)throw Error('Imagen ilegible');return {width:v.width,height:v.height};}
+// Comprueba ubicación, tamaño y firma del recurso antes de pasarlo a FFmpeg.
 function local(ref){const file=resolve(root,ref.path.slice(1));const s=lstatSync(file);
  if(!s.isFile()||!realpathSync(file).startsWith(mediaRoot+sep)||s.size<1||s.size>MAX_MEDIA_BYTES)throw Error('Archivo no válido: '+ref.path);
  const bytes=readFileSync(file);if(!matchesSignature(bytes,ref.kind,ref.path))throw Error('Formato no válido: '+ref.path);
@@ -51,6 +55,7 @@ try{
  for(const ref of refs){
   const {file,bytes}=local(ref), key=hash(bytes), source=probe(file), stream=source.streams.find(s=>s.codec_type==='video');
   if(!stream?.width||!stream?.height||stream.width*stream.height>40_000_000)throw Error('Dimensiones no admitidas: '+ref.path);
+  // El nombre depende del contenido binario: cambios de imagen generan nuevas URLs.
   if(ref.kind==='image'){
    const variants={};for(const size of [560,720,1600]){
     const name=key+'-'+size+'.webp', dest=output(name);
@@ -62,10 +67,10 @@ try{
    manifest.assets[ref.path]={kind:'image',sourceHash:key,variants};
   }else{
    const duration=Number(source.format.duration);
-   if(!Number.isFinite(duration)||duration<=0||duration>180)throw Error('Video: máximo experimental de 180 segundos. '+ref.path);
+   if(!Number.isFinite(duration)||duration<=0||duration>180)throw Error('Video: máximo de 180 segundos. '+ref.path);
    const name=key+'.mp4', poster=key+'-poster.jpg', dest=output(name), posterDest=output(poster);
    if(!existsSync(dest)){
-    // Always generate a browser-compatible MP4; no metadata or extra streams are retained.
+    // MP4 compatible con navegadores; se descartan metadatos y pistas adicionales.
     ff(file,['-map','0:v:0','-map','0:a:0?','-vf',scale(1080)+':force_divisible_by=2','-c:v','libx264','-preset','fast','-crf','24','-maxrate','1500k','-bufsize','3000k','-pix_fmt','yuv420p','-threads','2','-c:a','aac','-b:a','96k','-movflags','+faststart','-map_metadata','-1','-map_chapters','-1'],dest);
     ff(dest,['-ss',String(Math.min(1,duration/3)),'-map','0:v:0','-frames:v','1','-vf',scale(720),'-q:v','3','-map_metadata','-1'],posterDest);
    }
@@ -77,7 +82,7 @@ try{
   console.log('JY_MEDIA '+ref.path+' '+JSON.stringify(manifest.assets[ref.path]));
  }
  writeFileSync(join(stage,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
- // Generated directory is reserved for build artifacts. Never remove source media.
+ // Sustituye únicamente el directorio de derivados una vez completado el procesamiento.
  if(existsSync(target)){
   const s=lstatSync(target);if(!s.isDirectory()||s.isSymbolicLink()||!existsSync(join(target,'manifest.json')))throw Error('Directorio de salida no administrado; no se sobrescribe');
   rmSync(target,{recursive:true});
