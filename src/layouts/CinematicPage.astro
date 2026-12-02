@@ -25,13 +25,13 @@ const schema={'@context':'https://schema.org','@type':'LandscapingBusiness',name
 <!doctype html>
 <html lang="es-CL">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101c13"/><meta name="description" content={site.description}/><meta name="robots" content={preview?'noindex,nofollow':'index,follow'}/><link rel="canonical" href={site.url+'/'}/><link rel="icon" href="/media/logo.webp" type="image/webp"/><link rel="sitemap" href="/sitemap.xml"/>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101c13"/><meta name="description" content={site.description}/><meta name="robots" content={preview?'noindex,nofollow':'index,follow'}/><link rel="canonical" href={site.url+'/'}/><link rel="icon" href="/brand/logo.webp" type="image/webp"/><link rel="sitemap" href="/sitemap.xml"/>
 <meta property="og:type" content="website"/><meta property="og:locale" content="es_CL"/><meta property="og:title" content={title}/><meta property="og:description" content={site.description}/><meta property="og:url" content={site.url}/><meta property="og:image" content={site.url+'/og-cover.jpg'}/><meta property="og:site_name" content={site.name}/><meta name="twitter:card" content="summary_large_image"/>
 <title>{title}</title><script type="application/ld+json" set:html={JSON.stringify(schema)}/>
 </head>
-<body data-editorial-preview={editorial?'true':undefined}>
+<body data-editorial-preview={preview?'true':undefined}>
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<Header/><main id="contenido"><Hero editorial={editorial}/><Intro editorial={editorial}/><Catalog editorial={editorial}/><Reviews editorial={editorial}/><Coverage editorial={editorial}/><Closing editorial={editorial}/></main><Footer editorial={editorial}/>
+<Header/><main id="contenido"><Hero editorial={editorial}/><Intro editorial={editorial}/><Catalog editorial={editorial}/><Reviews editorial={editorial} preview={preview}/><Coverage editorial={editorial}/><Closing editorial={editorial} preview={preview}/></main><Footer editorial={editorial}/>
 </body>
 </html>
 <script>

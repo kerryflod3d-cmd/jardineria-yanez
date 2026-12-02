@@ -1,5 +1,5 @@
 # Estado — Jardinería Yáñez
 
-Producción: main, sin cambios. Se descartan Sveltia, Additions, TenTen Administrador y la sincronización entre repositorios. Se conservan los ocho JSON, componentes Astro adaptados, validación, procesamiento multimedia y pruebas de vista previa reutilizables.
+Producción main intacta. Pages CMS configurado en development/jy-04a con un solo repositorio, ocho documentos editoriales y biblioteca multimedia. La portada de la rama consume los JSON y los formularios funcionan fuera de la vista previa. El logotipo activo está fuera de la biblioteca editable. La compilación valida los contenidos antes de generar el sitio.
 
-Siguiente paso: validar Pages CMS alojado en una rama de pruebas, con un único repositorio. No fusionar a main hasta verificar edición móvil, permisos y publicación. La eliminación del repositorio secundario y de la GitHub App requiere acceso de administración por interfaz.
+Pendiente: conectar la aplicación alojada al repositorio, verificar configuración real, acceso móvil, permisos, subida y publicación en alojamiento de pruebas. Procesamiento automático de archivos nuevos en el alojamiento pendiente; se conserva el procesador experimental. No fusionar a main hasta comprobar estas condiciones.

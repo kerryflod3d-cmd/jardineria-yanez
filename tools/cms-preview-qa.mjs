@@ -39,10 +39,14 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
    await page.screenshot({path:'qa-cms-preview/'+width+'.png',fullPage:true,animations:'disabled'});
    await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-   assert.equal(await page.locator('.jy-hero-content p').innerText(),'Jardinería profesional en el Maule.');
-   assert.equal(await page.locator('.jy-service h3').first().innerText(),'Mantención de césped');
+   assert.equal(await page.locator('.jy-hero-content p').innerText(),fixture.subtitle);
+   assert.equal(await page.locator('.jy-service h3').first().innerText(),service.title);
    assert.equal(await page.locator('#review-form button[type=submit]').isDisabled(),false);
-   console.log('PASS CMS_PREVIEW '+width+'px: datos, galería, imágenes, contacto seguro y portada independiente');
+   assert.equal(await page.locator('#contact-form button[type=submit]').isDisabled(),false);
+   assert.equal(await page.locator('#contact-form').getAttribute('data-whatsapp'),contact.phone.slice(1));
+   assert.equal(await page.locator('#review-form').getAttribute('action'),'https://formsubmit.co/'+contact.email);
+   assert.notEqual(await page.locator('body').getAttribute('data-editorial-preview'),'true');
+   console.log('PASS CMS_PREVIEW '+width+'px: datos, galería, imágenes, contacto seguro y publicación y formularios activos');
   }finally{await ctx.close();}
  }
  assert.deepEqual(errors,[]);
