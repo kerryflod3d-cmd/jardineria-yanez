@@ -21,6 +21,12 @@ jobs:
           node-version: '24.x'
           cache: npm
       - run: npm ci
+      - name: Instalar FFmpeg y comprobar codificadores
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -encoders | grep -E 'libwebp|libx264|aac'
+          ffprobe -version
       - name: Crear archivos de prueba aislados
         run: |
           ffmpeg -version
