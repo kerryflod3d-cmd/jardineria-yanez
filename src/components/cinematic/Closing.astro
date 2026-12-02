@@ -1,0 +1,27 @@
+---
+import Action from './Action.astro';
+import { site, whatsappUrl } from '../../config/site';
+import { services } from '../../data/services';
+import { coverage } from '../../data/coverage';
+---
+<section id="contacto" class="jy-closing" aria-labelledby="closing-title">
+<img src="/media/perfilado-ligustrinas-06-1600.webp" alt="" width="1600" height="1000" loading="lazy"/>
+<div class="closing-inner"><span class="jy-eyebrow">05 — Hablemos de tu jardín</span><h2 id="closing-title">Transformemos<br/><em>tu espacio.</em></h2><div class="closing-actions"><Action href="#cotizar">Solicitar presupuesto</Action><Action href={'tel:'+site.phoneE164} secondary>Llamar directamente</Action></div><p>Primer presupuesto gratuito.</p></div>
+</section>
+<dialog id="cotizar" aria-labelledby="quote-title"><div class="quote-head"><h2 id="quote-title">Cuéntanos qué necesitas.</h2><button type="button" id="quote-close" aria-label="Cerrar cotización">Cerrar</button></div><form id="contact-form"><label>Tu nombre<input name="name" autocomplete="name" required maxlength="80"/></label><label>Servicio requerido<select name="service" id="contact-service" required><option value="">Selecciona un servicio</option>{services.map(s=><option value={s.name}>{s.name}</option>)}<option>Consulta general</option></select></label><label>Localidad<select name="locality" required><option value="">Selecciona tu localidad</option>{coverage.map(place=><option>{place}</option>)}<option>Otra localidad</option></select></label><label>Describe brevemente el trabajo<textarea name="message" rows="3" minlength="15" maxlength="3000" required></textarea></label><button class="submit" type="submit">Continuar en WhatsApp</button><small>Podrás adjuntar fotografías en WhatsApp. Confirma el envío en la conversación. <a href="/privacidad/">Privacidad</a>.</small></form></dialog>
+<noscript><p class="fallback"><a href={whatsappUrl()}>Solicitar presupuesto por WhatsApp</a></p></noscript>
+<a class="wa" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">WhatsApp</a>
+<script>
+import { whatsappUrl } from '../../config/site';
+import { buildWhatsAppInquiry } from '../../lib/whatsapp-message.mjs';
+const dialog=document.querySelector<HTMLDialogElement>('#cotizar'),form=document.querySelector<HTMLFormElement>('#contact-form');
+function openQuote(event:Event){if(!dialog)return;event.preventDefault();if(!dialog.open)dialog.showModal()}
+document.querySelectorAll('a[href="#cotizar"],a[data-quote-service],.jy-hero a[href="#contacto"],.coverage-copy a[href="#contacto"],.nav-cta a[href="#contacto"]').forEach(a=>a.addEventListener('click',openQuote));
+document.getElementById('quote-close')?.addEventListener('click',()=>dialog?.close());
+form?.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);try{const message=buildWhatsAppInquiry({name:String(data.get('name')??''),service:String(data.get('service')??''),message:'Localidad: '+String(data.get('locality')??'')+'\n'+String(data.get('message')??'')});window.location.assign(whatsappUrl(message))}catch(err){const input=form.querySelector<HTMLInputElement>('input[name=name]');if(input){input.setCustomValidity('Completa tu nombre y la consulta.');input.reportValidity();input.addEventListener('input',()=>input.setCustomValidity(''),{once:true})}}});
+const wa=document.querySelector<HTMLElement>('.wa'),closing=document.getElementById('contacto');if(wa&&closing&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{wa.hidden=entries[0].isIntersecting},{threshold:.15});observer.observe(closing)}
+</script>
+<style>
+.jy-closing{position:relative;isolation:isolate;overflow:hidden;background:#101c13}.jy-closing>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.jy-closing:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#101c13ee,#101c1366),linear-gradient(0deg,#101c13,transparent 50%);z-index:-1}.closing-inner{padding:clamp(56px,8vw,120px) var(--jy-pad);max-width:1800px;margin:auto}h2{font:500 clamp(42px,7.5vw,120px)/.94 var(--jy-serif);letter-spacing:-.045em;margin:20px 0 28px}h2 em{color:#c6d791}.closing-actions{display:flex;flex-wrap:wrap;gap:12px}p{font-size:12px;color:#c7cfbd}dialog{position:fixed;inset:0;margin:auto;width:min(94vw,540px);max-height:90dvh;overflow:auto;border:1px solid #a9b68b;background:#101c13;color:#eae6da;padding:24px}dialog::backdrop{background:#08110bcc;backdrop-filter:blur(4px)}.quote-head{display:flex;justify-content:space-between;align-items:start;gap:10px}.quote-head h2{font-size:clamp(32px,5vw,48px);margin:0 0 20px}.quote-head button{border:1px solid #a9b68b66;padding:9px;background:none;color:inherit;min-height:44px}form{display:grid;gap:12px}label{font-size:12px}small{font-size:11px;color:#c7cfbd}.submit{background:#eae6da;color:#101c13;border:1px solid #eae6da;padding:14px;min-height:48px}.submit:hover{background:#c6d791}.wa{position:fixed;z-index:25;bottom:18px;right:18px;background:#101c13ee;color:#eae6da;border:1px solid #c6d79180;padding:12px 18px;font-size:12px}.wa[hidden]{display:none}html:has(#cotizar[open]){overflow:hidden}.fallback{padding:12px var(--jy-pad)}
+@media(max-width:440px){.closing-actions{align-items:stretch;flex-direction:column}}
+</style>
