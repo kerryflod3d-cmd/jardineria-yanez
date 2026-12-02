@@ -21,4 +21,11 @@ h1{font:500 clamp(66px,8.7vw,144px)/.86 var(--jy-serif,Georgia,serif);letter-spa
 @keyframes photo-in{from{transform:scale(1.045)}to{transform:scale(1)}}@keyframes line-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.jy-hero{min-height:65svh}.jy-hero-content{padding:56px 20px}h1{font-size:clamp(49px,13vw,76px)}.jy-shade{background:linear-gradient(90deg,#071109b8,#09140b33),linear-gradient(0deg,#101c13,transparent 30%)}}
 @media(prefers-reduced-motion:reduce){picture img,h1 span{animation:none}}
+
+.jy-hero{margin-top:-76px;min-height:clamp(650px,calc(100svh - 34px),1000px)}
+.jy-hero-content{padding-top:150px}
+h1{font-size:clamp(68px,8.4vw,140px);line-height:.88}
+.jy-shade{background:linear-gradient(90deg,#08130bd4 0%,#0a170b64 48%,#0a170b0c 90%),linear-gradient(0deg,#101c13 0%,#101c1340 16%,transparent 38%)}
+@media(max-width:950px){.jy-hero{margin-top:-64px}}
+@media(max-width:760px){.jy-hero{align-items:end;min-height:max(480px,calc(100svh - 42px))}.jy-hero-content{padding:110px var(--jy-pad) 52px}h1{font-size:clamp(52px,13vw,97px)}.jy-shade{background:linear-gradient(0deg,#101c13 0%,#081409e8 16%,#08140955 64%,#08140910)}}
 </style>
