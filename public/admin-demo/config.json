@@ -49,8 +49,7 @@
             {
               "name": "hero",
               "label": "Fotografía principal",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "introTitle",
@@ -65,20 +64,17 @@
             {
               "name": "introImage1",
               "label": "Fotografía de introducción 1",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "introImage2",
               "label": "Fotografía de introducción 2",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "closingImage",
               "label": "Fotografía de contacto",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             }
           ]
         },
@@ -181,8 +177,7 @@
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "gallery",
@@ -239,8 +234,7 @@
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "gallery",
@@ -297,8 +291,7 @@
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "gallery",
@@ -355,8 +348,7 @@
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "gallery",
@@ -413,8 +405,7 @@
             {
               "name": "cover",
               "label": "Fotografía de portada",
-              "widget": "image",
-              "allow_multiple": false
+              "widget": "image"
             },
             {
               "name": "gallery",
