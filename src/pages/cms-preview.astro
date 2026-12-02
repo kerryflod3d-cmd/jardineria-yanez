@@ -11,3 +11,8 @@ const generated=existsSync(manifestPath)?JSON.parse(readFileSync(manifestPath,'u
 const editorial=makeSnapshot(data,path=>existsSync(resolve(root,path.slice(1))),generated);
 ---
 <CinematicPage preview editorial={editorial}/>
+
+<script>
+import { loadLocalPreview } from '../lib/cms-local-preview.mjs';
+if(new URLSearchParams(location.search).get('local')==='1')loadLocalPreview();
+</script>
