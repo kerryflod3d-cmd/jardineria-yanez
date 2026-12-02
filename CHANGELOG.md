@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## CMS y mantenimiento — 2 de diciembre de 2026
+
+- Administración web mediante Pages CMS y publicación desde GitHub.
+- Validación de datos y optimización automática de medios durante la compilación.
+- Contenidos editoriales centralizados en `src/content/` y retirada de componentes, rutas y documentación obsoletos.
+- Pruebas alineadas con la portada activa; documentación técnica consolidada en el README.
+
 ## Contacto por WhatsApp — 13 de noviembre de 2026
 
 - El formulario de asesoría abre WhatsApp con nombre, servicio y consulta precargados; el visitante confirma el envío en la aplicación.

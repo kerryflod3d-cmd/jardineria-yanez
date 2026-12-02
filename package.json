@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "validate": "node --experimental-strip-types tools/validate.mjs",
+    "validate": "node tools/validate-cms-content.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "qa": "npm run validate && npm test && npm run build",
     "astro": "astro",

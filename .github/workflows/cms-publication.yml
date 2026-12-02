@@ -1,4 +1,4 @@
-name: JY-04B Vista previa de contenidos
+name: Publicación de contenidos
 on:
   pull_request:
     branches: [main]
@@ -19,21 +19,21 @@ jobs:
       - run: npm run qa
       - name: Simular cambios editoriales aislados
         run: |
-          node tools/cms-preview-fixture.mjs
+          node tools/cms-publication-fixture.mjs
           node tools/validate-cms-content.mjs
           npm run build
       - name: Instalar Chromium
         run: |
           npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
           /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
-      - name: Verificar vista previa y aislamiento
+      - name: Verificar publicación en la portada
         run: |
           python3 -m http.server 4321 --bind 127.0.0.1 --directory dist >/tmp/jy-preview.log 2>&1 &
-          for attempt in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4321/cms-preview/ >/dev/null && break; sleep 1; done
-          node tools/cms-preview-qa.mjs
+          for attempt in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4321/ >/dev/null && break; sleep 1; done
+          node tools/cms-publication-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: jy-cms-preview-qa
-          path: qa-cms-preview/
+          name: jy-cms-publication-qa
+          path: qa-cms-publication/
           retention-days: 7

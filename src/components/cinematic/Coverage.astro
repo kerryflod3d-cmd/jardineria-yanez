@@ -1,7 +1,6 @@
 ---
 import Action from './Action.astro';
-import { coverage as defaultCoverage } from '../../data/coverage';
-const coverage=Astro.props.editorial?.coverage??defaultCoverage;
+const coverage=Astro.props.editorial.coverage;
 ---
 <section class="jy-coverage" id="cobertura" aria-labelledby="coverage-title">
  <div class="coverage-copy"><span class="jy-eyebrow">04 — Cobertura</span><h2 id="coverage-title">Trabajamos cerca de ti.</h2><p>Retiro y localidades cercanas de la Región del Maule.</p><div class="places" aria-label="Localidades atendidas">{coverage.map(place=><button type="button" data-place={place} aria-pressed="false">{place}</button>)}</div><Action href="#contacto">Consultar cobertura</Action></div>

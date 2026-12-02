@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 
 const base = process.env.QA_BASE_URL || 'http://127.0.0.1:4321';
+const contact = JSON.parse(await readFile(new URL('../src/content/contact.json',import.meta.url),'utf8'));
+const locality = contact.coverage[0];
 const browser = await chromium.launch({headless:true});
 const context = await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
 const page = await context.newPage();
@@ -21,11 +23,11 @@ try {
   await page.waitForFunction(()=>{const slots=[...document.querySelectorAll('.weather-group:not([aria-hidden]) [data-forecast]')];return slots.length===5&&slots.every(s=>/°C/.test(s.textContent));},{},{timeout:16000});
   return await page.locator('.weather-group:not([aria-hidden]) [data-weather]').allTextContents();
  });
- await check('Leaflet y OpenStreetMap: cartografía real, seis marcadores y selección',async()=>{
+ await check('Leaflet y OpenStreetMap: cartografía real, marcadores y selección',async()=>{
   await page.locator('#jy-map').scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>document.querySelectorAll('#jy-map .leaflet-tile-loaded').length>0&&document.querySelectorAll('#jy-map .leaflet-tooltip').length===6,{},{timeout:20000});
-  await page.locator('[data-place="Retiro"]').click();
-  await page.locator('#jy-map .leaflet-popup-content').filter({hasText:'Retiro'}).waitFor({state:'visible',timeout:5000});
+  await page.waitForFunction(count=>document.querySelectorAll('#jy-map .leaflet-tile-loaded').length>0&&document.querySelectorAll('#jy-map .leaflet-tooltip').length===count,contact.coverage.length,{timeout:20000});
+  await page.locator(`[data-place="${locality}"]`).click();
+  await page.locator('#jy-map .leaflet-popup-content').filter({hasText:locality}).waitFor({state:'visible',timeout:5000});
   return {tiles:await page.locator('#jy-map .leaflet-tile-loaded').count(),markers:await page.locator('#jy-map .leaflet-tooltip').count()};
  });
  await mkdir('qa-artifacts',{recursive:true});
