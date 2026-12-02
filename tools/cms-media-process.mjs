@@ -3,19 +3,40 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, lstat
 import { resolve, sep, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require=createRequire(import.meta.url);
 import { CONTENT_IDS, validateContent, matchesSignature, MAX_MEDIA_BYTES } from '../src/lib/cms-content.mjs';
 const root=resolve('public'), mediaRoot=realpathSync(resolve(root,'media'));
 const target=resolve(root,'cms-generated');
 const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve(root,'cms-demo/content',id+'.json'),'utf8'))]));
 const {errors,references}=validateContent(data);
 if(errors.length)throw Error(errors.join('\n'));
-const chosen=process.argv.slice(2);
-const refs=[...new Map(references.map(ref=>[ref.path,ref])).values()].filter(ref=>!chosen.length||chosen.includes(ref.path));
-if(!refs.length||chosen.some(p=>!refs.some(r=>r.path===p)))throw Error('Solo se procesan rutas multimedia referenciadas por contenido válido');
+const auto=process.argv.includes('--auto');
+const chosen=process.argv.slice(2).filter(p=>p!=='--auto');
+const baseline=JSON.parse(readFileSync(new URL('./cms-optimized-originals.json',import.meta.url),'utf8'));
+const gitHash=bytes=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const refs=[...new Map(references.map(ref=>[ref.path,ref])).values()].filter(ref=>{
+ if(chosen.length)return chosen.includes(ref.path);
+ if(!auto)return true;
+ const bytes=readFileSync(resolve(root,ref.path.slice(1)));
+ return gitHash(bytes)!==baseline[ref.path];
+});
+if(chosen.some(p=>!refs.some(r=>r.path===p)))throw Error('Solo se procesan rutas multimedia referenciadas por contenido válido');
+let ffmpeg='ffmpeg',ffprobe='ffprobe';
+if(refs.length){
+ try{execFileSync(ffmpeg,['-version'],{stdio:'ignore'});execFileSync(ffprobe,['-version'],{stdio:'ignore'});}
+ catch{
+  const dir=resolve('.cms-tools');
+  const npm=process.platform==='win32'?'npm.cmd':'npm';
+  execFileSync(npm,['install','--prefix',dir,'--no-save','--no-package-lock','--no-audit','--no-fund','ffmpeg-static@5.2.0','@ffprobe-installer/ffprobe@2.1.2'],{stdio:'inherit',shell:process.platform==='win32'});
+  ffmpeg=require(resolve(dir,'node_modules/ffmpeg-static'));
+  ffprobe=require(resolve(dir,'node_modules/@ffprobe-installer/ffprobe')).path;
+ }
+}
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,24);
 const run=(exe,args,timeout=180000)=>execFileSync(exe,args,{timeout,maxBuffer:2*1024*1024,stdio:['ignore','pipe','pipe']});
-const probe=file=>JSON.parse(run('ffprobe',['-v','error','-protocol_whitelist','file,pipe','-show_format','-show_streams','-of','json',file],30000).toString());
-const ff=(input,args,out)=>run('ffmpeg',['-hide_banner','-loglevel','error','-nostdin','-y','-threads','2','-protocol_whitelist','file,pipe','-i',input,...args,out]);
+const probe=file=>JSON.parse(run(ffprobe,['-v','error','-protocol_whitelist','file,pipe','-show_format','-show_streams','-of','json',file],30000).toString());
+const ff=(input,args,out)=>run(ffmpeg,['-hide_banner','-loglevel','error','-nostdin','-y','-threads','2','-protocol_whitelist','file,pipe','-i',input,...args,out]);
 const stage=mkdtempSync(join(root,'.cms-stage-')), manifest={version:1,assets:{}};
 function imageDims(file){const v=probe(file).streams.find(s=>s.codec_type==='video');if(!v?.width||!v?.height)throw Error('Imagen ilegible');return {width:v.width,height:v.height};}
 function local(ref){const file=resolve(root,ref.path.slice(1));const s=lstatSync(file);

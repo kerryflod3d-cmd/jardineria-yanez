@@ -14,7 +14,7 @@
     "qa": "npm run validate && npm test && npm run build",
     "astro": "astro",
     "postbuild": "node tools/vendor-notices.mjs",
-    "prebuild": "node tools/validate-cms-content.mjs"
+    "prebuild": "node tools/validate-cms-content.mjs && node tools/cms-media-process.mjs --auto"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "5.3.0",

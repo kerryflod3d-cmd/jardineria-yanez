@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# CMS build artifacts
+.cms-tools/
+public/cms-generated/
+public/.cms-stage-*/
