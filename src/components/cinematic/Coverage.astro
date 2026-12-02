@@ -1,0 +1,22 @@
+---
+import Action from './Action.astro';
+import { coverage } from '../../data/coverage';
+---
+<section class="jy-coverage" id="cobertura" aria-labelledby="coverage-title">
+ <div class="coverage-copy"><span class="jy-eyebrow">04 — Cobertura</span><h2 id="coverage-title">Trabajamos cerca de ti.</h2><p>Retiro y localidades cercanas de la Región del Maule.</p><div class="places" aria-label="Localidades atendidas">{coverage.map(place=><button type="button" data-place={place} aria-pressed="false">{place}</button>)}</div><Action href="#contacto">Consultar cobertura</Action></div>
+ <div class="map-shell"><div class="map-top"><span>REGIÓN DEL MAULE · CHILE</span><a href="https://www.openstreetmap.org/#map=10/-36.0/-71.72" target="_blank" rel="noopener noreferrer">Abrir en OpenStreetMap</a></div><div id="jy-map" aria-label="Mapa interactivo de cobertura"></div><p id="map-status" role="status">Cargando mapa de cobertura…</p><noscript><p>Consulta las localidades en el listado o abre OpenStreetMap.</p></noscript></div>
+</section>
+<script is:inline>
+(()=>{
+const places=[['Retiro',-36.053,-71.773],['Copihue',-36.075554,-71.758055],['Parral',-36.15,-71.83333],['Longaví',-35.9667,-71.6833],['Linares',-35.8454,-71.5979],['Miraflores',-35.9169408,-71.6481863]];
+const box=document.getElementById('jy-map'),status=document.getElementById('map-status');let map,started=false,selected;const markers=new Map();
+function select(name){selected=name;document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===name)));const m=markers.get(name);if(m&&map){map.panTo(m.getLatLng());m.openPopup()}status.textContent=name+' · Localidad atendida.'}
+document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.place)));
+function load(){if(started)return;started=true;const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(css);const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onerror=()=>{status.textContent='Mapa no disponible. Puedes abrirlo en OpenStreetMap.'};js.onload=()=>{try{map=L.map(box,{scrollWheelZoom:false});const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);tiles.on('tileerror',()=>{status.textContent='Cartografía no disponible o parcial. Abre OpenStreetMap para consultarla.'});places.forEach(([name,lat,lon])=>{const m=L.circleMarker([lat,lon],{radius:name==='Retiro'?9:6,color:'#263d24',fillColor:'#b7d36e',fillOpacity:1,weight:2}).bindTooltip(name,{permanent:true,direction:'right'}).bindPopup(name+' · Localidad atendida').addTo(map);markers.set(name,m);m.on('click',()=>select(name))});map.fitBounds(places.map(p=>[p[1],p[2]]),{padding:[24,24]});status.textContent='Localidades atendidas · desplaza o acerca el mapa.';if(selected)select(selected)}catch{status.textContent='No se pudo cargar el mapa. Abre OpenStreetMap.'}};document.head.append(js);setTimeout(()=>{if(!map)status.textContent='No se pudo cargar el mapa. Abre OpenStreetMap.'},12000)}
+if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'160px'});io.observe(box)}else load();
+})();
+</script>
+<style>
+.jy-coverage{padding:clamp(45px,7vw,100px) var(--jy-pad);display:grid;grid-template-columns:.9fr 1.25fr;align-items:center;gap:clamp(24px,5vw,85px);background:linear-gradient(135deg,#1c2b1d,#101c13)}h2{font:500 clamp(36px,4.5vw,70px)/1 var(--jy-serif);letter-spacing:-.04em;margin:16px 0}p{color:#c7cfbd;font-size:13px}.places{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0}.places button{background:transparent;color:#eae6da;border:1px solid #a9b68b66;padding:9px 12px;min-height:44px}.places button[aria-pressed=true],.places button:hover{background:#c6d791;color:#101c13}.map-shell{border:1px solid #a9b68b44;background:#1c2b1d;min-width:0}.map-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;font-size:10px;letter-spacing:.08em}.map-top a{border-bottom:1px solid #a9b68b;padding:5px 0;letter-spacing:0}#jy-map{height:clamp(330px,37vw,480px);background:#263629;isolation:isolate;z-index:0}#map-status{padding:10px 12px;margin:0;font-size:11px}
+@media(max-width:850px){.jy-coverage{grid-template-columns:1fr}#jy-map{height:340px}}
+</style>
