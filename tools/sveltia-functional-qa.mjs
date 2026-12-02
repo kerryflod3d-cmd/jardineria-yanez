@@ -197,6 +197,28 @@ try{
   assert.equal((await readStoredJson('home.json')).hero,original);
   return 'Selector de imagen abierto y cancelado sin modificar el contenido';
  });
+ await check('Vista previa real del borrador guardado en Sveltia',async()=>{
+  const home=await readStoredJson('home.json'),service=await readStoredJson('cesped.json'),contact=await readStoredJson('contact.json'),reviews=await readStoredJson('reviews.json');
+  const preview=await ctx.newPage(),exceptions=[];preview.on('pageerror',e=>exceptions.push(String(e)));
+  try{
+   await preview.goto(base+'/cms-preview/?local=1',{waitUntil:'domcontentloaded'});
+   await preview.locator('aside[data-status]').waitFor({timeout:20000});
+   assert.equal(await preview.locator('aside[data-status]').getAttribute('data-status'),'ready',await preview.locator('aside[data-status]').innerText());
+   assert.equal(await preview.locator('.jy-hero-content p').innerText(),home.subtitle);
+   assert.equal(await preview.locator('.jy-service p').first().innerText(),service.description);
+   assert.ok((await preview.locator('.quotes').innerText()).includes(reviews.items[0].quote));
+   assert.equal(await preview.locator('a[aria-label="Correo electrónico"]').getAttribute('href'),'mailto:'+contact.email);
+   await preview.locator('[data-gallery="cesped"]').click();
+   assert.equal(await preview.locator('.gallery-thumbs button').count(),service.gallery.length);
+   const image=preview.locator('#gallery-view img');assert.match(await image.getAttribute('src'),/^blob:/);await image.evaluate(el=>el.decode());
+   assert.equal(await image.getAttribute('alt'),service.gallery[0].alt);
+   await preview.keyboard.press('Escape');assert.equal(await preview.locator('#review-form button[type=submit]').isDisabled(),true);
+   assert.equal(await preview.locator('#contact-form button[type=submit]').isDisabled(),true);
+   await preview.screenshot({path:'qa-sveltia/local-preview.png',fullPage:true,animations:'disabled'});
+   assert.deepEqual(exceptions,[]);
+  }finally{await preview.close();}
+  return 'Portada, servicio, galería, reseña y correo procedentes de los datos locales guardados en el editor';
+ });
  await check('Aislamiento de cambios frente a página pública',async()=>{
   const response=await page.request.get(base+'/cms-demo/content/home.json');assert.equal((await response.json()).subtitle,'Jardinería profesional en el Maule.');
   const pub=await page.request.get(base+'/');assert.ok((await pub.text()).includes('Jardinería profesional en el Maule.'));
