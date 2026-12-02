@@ -21,7 +21,7 @@ await ctx.route('**/*',async r=>{
 const pause=()=>page.waitForTimeout(350);
 async function shot(name){await page.screenshot({path:'qa-sveltia/'+name+'.png',fullPage:true}).catch(()=>{})}
 async function check(name,fn){
- try {const detail=await fn();results.push({name,status:'PASS',detail});console.log('PASS '+name+' '+JSON.stringify(detail??null));}
+ const started=performance.now();try {const detail=await fn();results.push({name,status:'PASS',detail,durationMs:Math.round(performance.now()-started)});console.log('PASS '+name+' '+JSON.stringify(detail??null));}
  catch(e){results.push({name,status:'FAIL',detail:String(e)});console.log('FAIL '+name+' '+String(e));await shot('failure-'+results.length);console.log('JY_UI',JSON.stringify((await page.locator('body').innerText().catch(()=>'' )).slice(0,5000)));console.log('JY_CONTROLS',JSON.stringify(await page.locator('button,input,textarea,[role=button]').evaluateAll(els=>els.slice(0,100).map(e=>({tag:e.tagName,text:e.textContent?.trim().slice(0,70),label:e.getAttribute('aria-label'),title:e.getAttribute('title'),type:e.getAttribute('type'),value:e.value,disabled:e.disabled}))).catch(()=>[])));}
 }
 async function clickText(text){const loc=page.getByText(text,{exact:true});for(const l of await loc.all()){if(await l.isVisible()){await l.click();return;}}await loc.first().click()}
@@ -115,10 +115,10 @@ try{
   await openEntry('Página web','Contacto y cobertura');const f=await fieldWithValue('+56932210427');await f.fill('123');await f.blur();
   const b=page.getByRole('button',{name:/^(Save|Guardar|Publish|Publicar)( changes| entry| cambios| entrada)?$/i}).first();
   if(await b.isEnabled().catch(()=>false)){await b.click();await pause();}
-  const validation=await page.getByText(/Usa el formato \+56 seguido de nueve dígitos/).count();
+  const validation=await page.getByText(/Introduce un celular chileno/).count();
   const invalid=await f.getAttribute('aria-invalid').catch(()=>null);
-  await openEntry('Página web','Contacto y cobertura');
-  await fieldWithValue('+56932210427');assert.ok(validation||invalid==='true'||await b.isDisabled().catch(()=>false),'No se observó señal de error');
+  const rejected=validation||invalid==='true'||await b.isDisabled().catch(()=>false);await openEntry('Página web','Contacto y cobertura');
+  await fieldWithValue('+56932210427');assert.ok(rejected,'No se observó señal de error antes de recargar');
   return 'El valor inválido no persistió';
  });
  await check('Galería: elementos originales y orden inicial',async()=>{
@@ -175,6 +175,28 @@ try{
   assert.equal((await readStoredJson('reviews.json')).items[0].quote,'QA: opinión editada en el entorno aislado.');
   return 'Reseña persistida localmente';
  });
+ await check('Validación anticipada de correo inválido',async()=>{
+  await openEntry('Página web','Contacto y cobertura');
+  const original=(await readStoredJson('contact.json')).email;
+  const f=await fieldWithValue(original);await f.fill('correo-invalido');await f.blur();
+  const saveButton=page.getByRole('button',{name:/^(Save|Guardar)$/i}).first();
+  if(await saveButton.isEnabled())await saveButton.click();
+  await pause();const warning=await page.getByText('Introduce un correo válido.',{exact:true}).count();
+  assert.equal((await readStoredJson('contact.json')).email,original);
+  assert.ok(warning||await saveButton.isDisabled()||await f.getAttribute('aria-invalid')==='true','No hubo feedback de validación');
+  return 'Correo incorrecto rechazado sin perder el valor guardado';
+ });
+ await check('Abrir biblioteca desde la portada y cancelar sin cambios',async()=>{
+  await openEntry('Página web','Portada e introducción');
+  const original=(await readStoredJson('home.json')).hero;
+  await page.getByRole('button',{name:'Replace Image',exact:true}).first().click();
+  await page.waitForTimeout(500);
+  await shot('cover-picker');
+  const cancel=page.getByRole('button',{name:/^(Cancel|Cancelar|Close|Cerrar)$/i}).last();
+  await cancel.waitFor({timeout:15000});await cancel.click();
+  assert.equal((await readStoredJson('home.json')).hero,original);
+  return 'Selector de imagen abierto y cancelado sin modificar el contenido';
+ });
  await check('Aislamiento de cambios frente a página pública',async()=>{
   const response=await page.request.get(base+'/cms-demo/content/home.json');assert.equal((await response.json()).subtitle,'Jardinería profesional en el Maule.');
   const pub=await page.request.get(base+'/');assert.ok((await pub.text()).includes('Jardinería profesional en el Maule.'));
@@ -182,7 +204,11 @@ try{
   assert.equal(blocked.length,0,'Se detectó intento de escritura externa');return 'Contenido original intacto; sesión independiente sin cambios';
  });
  await check('Inicio del editor en móvil 390×844',async()=>{
-  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{const p=await mobile.newPage();await start(p);await dismiss(p);let entry=p.getByText('Portada e introducción',{exact:true}).first();if(!await entry.isVisible()){await p.getByText('Página web',{exact:true}).first().click();}await entry.waitFor({timeout:20000});await entry.click();await p.locator('input:visible').first().waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('input')].some(e=>e.value==='Jardinería profesional en el Maule.'));await p.screenshot({path:'qa-sveltia/mobile.png'});}finally{await mobile.close();}return 'Colección inicial visible en móvil';
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{const p=await mobile.newPage();await start(p);await dismiss(p);let entry=p.getByText('Portada e introducción',{exact:true}).first();if(!await entry.isVisible()){await p.getByText('Página web',{exact:true}).first().click();}await entry.waitFor({timeout:20000});await entry.click();await p.locator('input:visible').first().waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('input')].some(e=>e.value==='Jardinería profesional en el Maule.'));const old='Jardinería profesional en el Maule.';
+  const target=p.locator('input:visible');let input;for(const i of await target.all()){if(await i.inputValue().catch(()=>null)===old){input=i;break;}}assert.ok(input,'No se encontró el subtítulo editable en móvil');
+  await input.fill('QA móvil: subtítulo guardado.');await p.getByRole('button',{name:/^(Save|Guardar)$/i}).first().click();await p.waitForTimeout(800);
+  const saved=await p.evaluate(async()=>{const root=await navigator.storage.getDirectory();const repo=await root.getDirectoryHandle('sveltia-cms-test');const d=await (await repo.getDirectoryHandle('cms-demo')).getDirectoryHandle('content');return JSON.parse(await (await (await d.getFileHandle('home.json')).getFile()).text()).subtitle;});
+  assert.equal(saved,'QA móvil: subtítulo guardado.');await p.screenshot({path:'qa-sveltia/mobile.png'});}finally{await mobile.close();}return 'Edición y guardado de un texto desde móvil verificados en OPFS';
  });
 }finally{
  await shot('final');
