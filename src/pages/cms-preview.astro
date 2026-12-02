@@ -1,0 +1,11 @@
+---
+import { readFileSync,existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import CinematicPage from '../layouts/CinematicPage.astro';
+import { CONTENT_IDS } from '../lib/cms-content.mjs';
+import { makeSnapshot } from '../lib/cms-snapshot.mjs';
+const root=resolve('public');
+const data=Object.fromEntries(CONTENT_IDS.map(id=>[id,JSON.parse(readFileSync(resolve(root,'cms-demo/content',id+'.json'),'utf8'))]));
+const editorial=makeSnapshot(data,path=>existsSync(resolve(root,path.slice(1))));
+---
+<CinematicPage preview editorial={editorial}/>

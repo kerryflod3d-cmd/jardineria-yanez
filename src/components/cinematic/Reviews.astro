@@ -1,24 +1,28 @@
 ---
-import { testimonials } from '../../data/testimonials';
-import { services } from '../../data/services';
-import { site } from '../../config/site';
+import { testimonials as defaultReviews } from '../../data/testimonials';
+import { services as defaultServices } from '../../data/services';
+import { site as defaultSite } from '../../config/site';
+const {editorial}=Astro.props;
+const testimonials=editorial?.reviews??defaultReviews;
+const services=editorial?.services??defaultServices;
+const site={...defaultSite,...editorial?.contact};
 ---
 <section class="jy-reviews" id="testimonios" aria-labelledby="reviews-title">
 <div class="reviews-grid"><header><span class="jy-eyebrow">03 — Confianza</span><h2 id="reviews-title">Lo que dicen nuestros clientes.</h2></header><div class="quotes">{testimonials.map(item=><figure><span class="stars" aria-label={item.rating+' de 5 estrellas'}>{'★'.repeat(item.rating)}<span class="muted">{'★'.repeat(5-item.rating)}</span></span><blockquote>“{item.quote}”</blockquote><figcaption><strong>{item.name}</strong><br/>{item.service}</figcaption></figure>)}</div></div>
 <div class="review-box"><div><span class="jy-eyebrow">Tu experiencia</span><h3>Tu opinión nos ayuda a crecer.</h3><p>¿Ya trabajamos en tu jardín? Cuéntanos cómo fue.</p></div>
-<form id="review-form" action={'https://formsubmit.co/'+site.email} method="POST" data-ajax={'https://formsubmit.co/ajax/'+site.email}>
+<form id="review-form" action={editorial?undefined:'https://formsubmit.co/'+site.email} method="POST" data-ajax={'https://formsubmit.co/ajax/'+site.email}>
 <input type="hidden" name="_subject" value="Nueva reseña desde Jardinería Yáñez"/><div hidden aria-hidden="true"><label>Dejar vacío<input name="_honey" tabindex="-1" autocomplete="off"/></label></div>
 <fieldset><legend>Valoración del servicio</legend><div class="rating">{[1,2,3,4,5].map(n=><label class="rating-star" data-rating={n}><input type="radio" name="Estrellas" value={n} checked={n===5} aria-label={n+' de 5 estrellas'}/><span aria-hidden="true">★</span></label>)}</div></fieldset>
 <div class="review-fields"><label>Tu nombre<input name="Nombre" maxlength="80" required autocomplete="name"/></label><label>Servicio realizado<select name="Servicio" required><option value="">Selecciona un servicio</option>{services.map(s=><option value={s.name}>{s.name}</option>)}<option>Otro</option></select></label></div>
 <label>Tu reseña<textarea name="Comentario" rows="3" minlength="15" maxlength="2000" required></textarea></label>
-<div class="review-send"><button class="jy-solid" type="submit">Enviar opinión</button><small>Las opiniones se revisan antes de publicarse.</small></div><p id="review-status" role="status" hidden></p></form></div>
+<div class="review-send"><button class="jy-solid" type="submit" disabled={!!editorial}>Enviar opinión</button>{editorial&&<small>Vista previa: envío desactivado.</small>}<small>Las opiniones se revisan antes de publicarse.</small></div><p id="review-status" role="status" hidden></p></form></div>
 </section>
 <script>
 import { sendForm } from '../../lib/form-submit.mjs';
 const form=document.querySelector<HTMLFormElement>('#review-form'),status=document.querySelector<HTMLElement>('#review-status'),submit=form?.querySelector<HTMLButtonElement>('button[type=submit]');
 function syncStars(){const n=Number(form?.querySelector<HTMLInputElement>('input[name=Estrellas]:checked')?.value??5);form?.querySelectorAll<HTMLElement>('[data-rating]').forEach(el=>el.classList.toggle('selected',Number(el.dataset.rating)<=n))}
 form?.querySelectorAll('input[name=Estrellas]').forEach(el=>el.addEventListener('change',syncStars));syncStars();
-form?.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity()||!status||!submit)return;const data=Object.fromEntries(new FormData(form));if(data._honey)return;submit.disabled=true;submit.textContent='Enviando…';status.hidden=false;status.textContent='Enviando tu opinión…';try{await sendForm(form.dataset.ajax||'',data);status.textContent='Gracias por tu opinión. Será revisada antes de publicarse.';form.reset();syncStars()}catch(err){status.textContent=err instanceof Error?err.message:'No se pudo enviar la reseña.'}finally{submit.disabled=false;submit.textContent='Enviar opinión'}});
+form?.addEventListener('submit',async e=>{e.preventDefault();if(document.body.dataset.editorialPreview==='true')return;if(!form.reportValidity()||!status||!submit)return;const data=Object.fromEntries(new FormData(form));if(data._honey)return;submit.disabled=true;submit.textContent='Enviando…';status.hidden=false;status.textContent='Enviando tu opinión…';try{await sendForm(form.dataset.ajax||'',data);status.textContent='Gracias por tu opinión. Será revisada antes de publicarse.';form.reset();syncStars()}catch(err){status.textContent=err instanceof Error?err.message:'No se pudo enviar la reseña.'}finally{submit.disabled=false;submit.textContent='Enviar opinión'}});
 </script>
 <style>
 .jy-reviews{background:#eae6da;color:#152017;padding:clamp(48px,6vw,100px) var(--jy-pad)}.reviews-grid,.review-box{max-width:1500px;margin:auto;display:grid;grid-template-columns:1fr 2.6fr;gap:36px}.reviews-grid{border-top:1px solid #15201733;padding-top:42px}.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}h2,h3{font:500 clamp(32px,3.6vw,56px)/1.02 var(--jy-serif);letter-spacing:-.035em;margin:12px 0}h3{font-size:clamp(30px,3.2vw,48px)}figure{margin:0;padding-left:20px;border-left:1px solid #15201730}.stars{color:#aa7400;letter-spacing:.13em}.stars .muted{color:#9b9d91}blockquote{margin:14px 0;font:500 15px/1.65 var(--jy-sans)}figcaption{font-size:12px;color:#52604c}.review-box{border-top:1px solid #15201733;padding-top:34px;margin-top:46px;grid-template-columns:1fr 1.6fr}.review-box p{font-size:13px;color:#53604f}form{display:grid;gap:12px}fieldset{padding:0;margin:0;border:0}legend,label{font-size:12px;font-weight:500}.rating{display:flex;gap:5px}.rating-star{position:relative;display:grid;place-items:center;width:44px;height:44px;font-size:33px;color:#9c9d8e;cursor:pointer}.rating-star.selected{color:#d99b00}.rating-star input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.rating-star:focus-within{outline:2px solid #52633c}.review-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.review-send{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.jy-solid{background:#101c13;color:#eae6da;border:1px solid #101c13;padding:14px 22px;min-height:48px}.jy-solid:hover{background:#354526}small{font-size:11px}

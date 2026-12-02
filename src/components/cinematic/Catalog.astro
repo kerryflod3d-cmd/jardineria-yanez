@@ -1,13 +1,14 @@
 ---
-import { services } from '../../data/services';
+import { services,mediaPath,posterPath } from '../../data/services';
 const shortDescriptions: Record<string,string> = {cesped:'Corte, perfilado y cuidado periódico de prados.',poda:'Poda y formación de arbustos, árboles y especies ornamentales.',retiro:'Retiro de ramas, escombros y residuos.',arboles:'Evaluación y ejecución de trabajos de tala y despeje.',ligustrinas:'Mantención de cercos vivos, veredas y senderos.'};
+const entries=Astro.props.editorial?.services??services.map(s=>({...s,description:shortDescriptions[s.id]??s.description,cover:`/media/${s.cover}-560.webp`,media:s.media.map(m=>({type:m.type,alt:m.alt,src:mediaPath(m,1600),thumb:m.type==='video'?posterPath(m):mediaPath(m),poster:m.type==='video'?posterPath(m):null}))}));
 ---
-<section class="jy-catalog" id="servicios" aria-labelledby="jy-catalog-title">
+<section data-entries={JSON.stringify(entries)} class="jy-catalog" id="servicios" aria-labelledby="jy-catalog-title">
  <header><span>02 — Nuestros servicios</span><h2 id="jy-catalog-title">Soluciones para tus áreas verdes.</h2></header>
  <div class="jy-grid">
- {services.map(service => <article class="jy-service">
- <img src={`/media/${service.cover}-560.webp`} alt="" width="560" height="420" loading="lazy" decoding="async"/>
- <div class="jy-service-content"><span>{service.number}</span><h3>{service.name}</h3><p>{shortDescriptions[service.id] ?? service.description}</p>
+ {entries.map(service => <article class="jy-service">
+ <img src={service.cover} alt="" width="560" height="420" loading="lazy" decoding="async"/>
+ <div class="jy-service-content"><span>{service.number}</span><h3>{service.name}</h3><p>{service.description}</p>
  <div class="jy-actions"><button type="button" data-gallery={service.id}>Ver trabajos</button><a href="#contacto" data-quote-service={service.name}>Cotizar</a></div></div>
  </article>)}
  </div>
@@ -19,12 +20,12 @@ const shortDescriptions: Record<string,string> = {cesped:'Corte, perfilado y cui
  </dialog>
 </section>
 <script>
-import {services,mediaPath,posterPath} from '../../data/services';
+const services=JSON.parse(document.querySelector<HTMLElement>('.jy-catalog')?.dataset.entries??'[]');
 const dialog=document.querySelector<HTMLDialogElement>('#jy-gallery'),view=document.getElementById('gallery-view'),thumbs=dialog?.querySelector<HTMLElement>('.gallery-thumbs'),title=document.getElementById('gallery-title'),count=document.getElementById('gallery-counter'),zoom=document.querySelector<HTMLButtonElement>('#gallery-zoom'),quote=document.querySelector<HTMLAnchorElement>('#gallery-quote'),prev=dialog?.querySelector<HTMLButtonElement>('.prev'),next=dialog?.querySelector<HTMLButtonElement>('.next');
 let current=services[0],index=0,touchX=0,touchY=0;
 function setZoom(on:boolean){view?.classList.toggle('zoomed',on);zoom?.setAttribute('aria-pressed',String(on));if(zoom)zoom.textContent=on?'Reducir imagen':'Ampliar imagen'}
-function render(i:number){if(!view||!count||!current.media.length)return;index=Math.max(0,Math.min(i,current.media.length-1));setZoom(false);const item=current.media[index];view.replaceChildren();if(item.type==='video'){const v=document.createElement('video');v.src=mediaPath(item);v.poster=posterPath(item);v.controls=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label',item.alt);view.append(v)}else{const img=document.createElement('img');img.src=mediaPath(item,1600);img.alt=item.alt;img.draggable=false;view.append(img)}if(zoom)zoom.hidden=item.type==='video';if(prev)prev.disabled=index===0;if(next)next.disabled=index===current.media.length-1;count.textContent=(index+1)+' / '+current.media.length+' · '+(item.type==='video'?'Video':'Fotografía');thumbs?.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===index)));thumbs?.querySelectorAll('button')[index]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})}
-function open(id:string){const service=services.find(s=>s.id===id);if(!service||!dialog||!thumbs||!title||!quote)return;current=service;title.textContent=service.name;quote.dataset.quoteService=service.name;thumbs.replaceChildren();service.media.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ver '+item.alt);const img=document.createElement('img');img.src=item.type==='video'?posterPath(item):mediaPath(item);img.alt='';img.loading='lazy';b.append(img);if(item.type==='video'){const s=document.createElement('span');s.textContent='Video';b.append(s)}b.addEventListener('click',()=>render(i));thumbs.append(b)});dialog.showModal();render(0)}
+function render(i:number){if(!view||!count||!current.media.length)return;index=Math.max(0,Math.min(i,current.media.length-1));setZoom(false);const item=current.media[index];view.replaceChildren();if(item.type==='video'){const v=document.createElement('video');v.src=item.src;if(item.poster)v.poster=item.poster;v.controls=true;v.playsInline=true;v.preload='metadata';v.setAttribute('aria-label',item.alt);view.append(v)}else{const img=document.createElement('img');img.src=item.src;img.alt=item.alt;img.draggable=false;view.append(img)}if(zoom)zoom.hidden=item.type==='video';if(prev)prev.disabled=index===0;if(next)next.disabled=index===current.media.length-1;count.textContent=(index+1)+' / '+current.media.length+' · '+(item.type==='video'?'Video':'Fotografía');thumbs?.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===index)));thumbs?.querySelectorAll('button')[index]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})}
+function open(id:string){const service=services.find(s=>s.id===id);if(!service||!dialog||!thumbs||!title||!quote)return;current=service;title.textContent=service.name;quote.dataset.quoteService=service.name;thumbs.replaceChildren();service.media.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ver '+item.alt);const img=document.createElement('img');if(item.thumb){img.src=item.thumb;img.alt='';img.loading='lazy';b.append(img);}if(item.type==='video'){const s=document.createElement('span');s.textContent='Video';b.append(s)}b.addEventListener('click',()=>render(i));thumbs.append(b)});dialog.showModal();render(0)}
 document.querySelectorAll<HTMLButtonElement>('[data-gallery]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.gallery||'')));
 dialog?.querySelector('[data-close-gallery]')?.addEventListener('click',()=>dialog.close());dialog?.addEventListener('close',()=>{view?.replaceChildren();thumbs?.replaceChildren();setZoom(false)});
 prev?.addEventListener('click',()=>render(index-1));next?.addEventListener('click',()=>render(index+1));zoom?.addEventListener('click',()=>setZoom(!view?.classList.contains('zoomed')));

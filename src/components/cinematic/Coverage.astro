@@ -1,6 +1,7 @@
 ---
 import Action from './Action.astro';
-import { coverage } from '../../data/coverage';
+import { coverage as defaultCoverage } from '../../data/coverage';
+const coverage=Astro.props.editorial?.coverage??defaultCoverage;
 ---
 <section class="jy-coverage" id="cobertura" aria-labelledby="coverage-title">
  <div class="coverage-copy"><span class="jy-eyebrow">04 — Cobertura</span><h2 id="coverage-title">Trabajamos cerca de ti.</h2><p>Retiro y localidades cercanas de la Región del Maule.</p><div class="places" aria-label="Localidades atendidas">{coverage.map(place=><button type="button" data-place={place} aria-pressed="false">{place}</button>)}</div><Action href="#contacto">Consultar cobertura</Action></div>
@@ -8,7 +9,7 @@ import { coverage } from '../../data/coverage';
 </section>
 <script>
 (()=>{
-const places=[['Retiro',-36.053,-71.773],['Copihue',-36.075554,-71.758055],['Parral',-36.15,-71.83333],['Longaví',-35.9667,-71.6833],['Linares',-35.8454,-71.5979],['Miraflores',-35.9169408,-71.6481863]];
+const places=[['Retiro',-36.053,-71.773],['Copihue',-36.075554,-71.758055],['Parral',-36.15,-71.83333],['Longaví',-35.9667,-71.6833],['Linares',-35.8454,-71.5979],['Miraflores',-35.9169408,-71.6481863]].filter(p=>[...document.querySelectorAll<HTMLElement>('[data-place]')].some(b=>b.dataset.place===p[0]));
 const box=document.getElementById('jy-map'),status=document.getElementById('map-status');let map,started=false,selected;const markers=new Map();
 function select(name){selected=name;document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===name)));const m=markers.get(name);if(m&&map){map.panTo(m.getLatLng());m.openPopup()}status.textContent=name+' · Localidad atendida.'}
 document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.place)));
