@@ -25,9 +25,9 @@ async function check(name,fn){
  catch(e){results.push({name,status:'FAIL',detail:String(e)});console.log('FAIL '+name+' '+String(e));await shot('failure-'+results.length);console.log('JY_UI',JSON.stringify((await page.locator('body').innerText().catch(()=>'' )).slice(0,5000)));console.log('JY_CONTROLS',JSON.stringify(await page.locator('button,input,textarea,[role=button]').evaluateAll(els=>els.slice(0,100).map(e=>({tag:e.tagName,text:e.textContent?.trim().slice(0,70),label:e.getAttribute('aria-label'),title:e.getAttribute('title'),type:e.getAttribute('type'),value:e.value,disabled:e.disabled}))).catch(()=>[])));}
 }
 async function clickText(text){const loc=page.getByText(text,{exact:true});for(const l of await loc.all()){if(await l.isVisible()){await l.click();return;}}await loc.first().click()}
-async function dismiss(){
+async function dismiss(p=page){
  for(const re of [/Get Started|Comenzar|Empezar/i,/Continue|Continuar/i]){
-  const b=page.getByRole('button',{name:re}).first();if(await b.isVisible().catch(()=>false))await b.click().catch(()=>{});
+  const b=p.getByRole('button',{name:re}).first();if(await b.isVisible().catch(()=>false))await b.click().catch(()=>{});
  }
 }
 async function start(p=page){
@@ -37,7 +37,7 @@ async function start(p=page){
  await Promise.race([b.waitFor({timeout:60000}).catch(()=>{}),collection.waitFor({timeout:60000}).catch(()=>{})]);
  if(await b.isVisible().catch(()=>false))await b.click();
  await collection.waitFor({timeout:60000});
- if(p===page)await dismiss();
+ await dismiss(p);
 }
 async function openEntry(collection,entry){
  await start();
@@ -84,7 +84,9 @@ async function upload(payload){
   const btn=page.getByRole('button',{name:/Upload|Subir|Cargar|Add files|Añadir archivos/i}).first();
   const chooser=page.waitForEvent('filechooser',{timeout:10000});await btn.click();await (await chooser).setFiles(payload);
  }
- await page.waitForTimeout(1200);
+ const confirm=page.getByRole('button',{name:/^(Upload|Subir|Cargar)$/i,exact:true}).last();
+ await confirm.waitFor({timeout:20000});await confirm.click();await confirm.waitFor({state:'hidden',timeout:30000});
+ await page.waitForTimeout(700);
 }
 async function storedFiles(){
  return await page.evaluate(async()=>{
@@ -92,6 +94,17 @@ async function storedFiles(){
   async function walk(dir,prefix=''){for await(const [n,h] of dir.entries()){const path=prefix+n;if(h.kind==='directory')await walk(h,path+'/');else{const f=await h.getFile();result.push({path,size:f.size,type:f.type});}}}
   await walk(root);return result;
  });
+}
+async function readStoredJson(name){
+ return page.evaluate(async name=>{
+  const root=await navigator.storage.getDirectory();
+  async function find(dir){for await(const [n,h] of dir.entries()){if(h.kind==='directory'){const v=await find(h);if(v!==undefined)return v;}else if(n===name){return JSON.parse(await (await h.getFile()).text());}}}
+  const v=await find(root);if(v===undefined)throw Error('No existe '+name);return v;
+ },name);
+}
+async function waitStored(name){
+ for(let i=0;i<30;i++){const file=(await storedFiles()).find(f=>f.path.endsWith('/'+name)||f.path===name);if(file)return file;await page.waitForTimeout(300);}
+ throw Error('No se guardó '+name);
 }
 try{
  await check('Arranque real del editor y colecciones',async()=>{await start();await shot('editor');await page.getByText('Portada e introducción',{exact:true}).waitFor();await clickText('Servicios');for(const n of ['Mantención de césped','Poda ornamental','Retiro de Sarmientos y Escombros','Tala y despeje','Limpieza y perfilado de ligustinas'])await page.getByText(n,{exact:true}).first().waitFor();return '5 servicios visibles';});
@@ -110,22 +123,57 @@ try{
  });
  await check('Galería: elementos originales y orden inicial',async()=>{
   await openEntry('Servicios','Mantención de césped');
-  const body=await page.locator('body').innerText();
-  const pos=Array.from({length:8},(_,i)=>body.indexOf('Fotografía del mantenimiento de césped, fotografía '+(i+1)));
-  assert.ok(pos.every(x=>x>=0),'Faltan resúmenes multimedia');assert.ok(pos.every((x,i)=>i===0||x>pos[i-1]),'Orden incorrecto');return '8 fotografías en orden';
+  const content=await readStoredJson('cesped.json');
+  const expected=Array.from({length:8},(_,i)=>'/media/mantenimiento-cesped-0'+(i+1)+'-560.webp');
+  assert.deepEqual(content.gallery.map(x=>x.file),expected);
+  await page.getByText('8 Galería de trabajos',{exact:true}).waitFor();
+  return '8 fotografías en orden, verificación del JSON persistido y contador del editor';
  });
  await check('Subida de imagen JPEG y conversión a WebP',async()=>{
   const bytes=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2000;c.height=1800;const x=c.getContext('2d');x.fillStyle='#567943';x.fillRect(0,0,2000,1800);return c.toDataURL('image/jpeg',.9).split(',')[1]});
   await upload({name:'jy-qa-image.jpg',mimeType:'image/jpeg',buffer:Buffer.from(bytes,'base64')});
   await page.waitForFunction(()=>document.body.innerText.includes('jy-qa-image'),{},{timeout:20000});
-  const fs=await storedFiles();const match=fs.find(f=>/jy-qa-image.*\.webp$/i.test(f.path));assert.ok(match,'No se encontró WebP transformado: '+JSON.stringify(fs.filter(f=>f.path.includes('jy-qa-image'))));return match;
+  const match=await waitStored('jy-qa-image.webp');
+  const dimensions=await page.evaluate(async path=>{
+   const parts=path.split('/');const root=await navigator.storage.getDirectory();let dir=root;
+   for(const part of parts.slice(0,-1))dir=await dir.getDirectoryHandle(part);
+   const file=await (await dir.getFileHandle(parts.at(-1))).getFile();const bytes=new Uint8Array(await file.arrayBuffer());
+   const sig=String.fromCharCode(...bytes.slice(8,12));const bitmap=await createImageBitmap(file);const d={width:bitmap.width,height:bitmap.height,signature:sig};bitmap.close();return d;
+  },match.path);assert.equal(dimensions.signature,'WEBP');assert.ok(dimensions.width<=1600&&dimensions.height<=1600);return {...match,...dimensions};
  });
  await check('Subida de video MP4',async()=>{
   const bytes=await readFile('public/media/poda-ornamental-01.mp4');
   assert.ok(bytes.length<=26214400,'Video de prueba excede el límite');
   await upload({name:'jy-qa-video.mp4',mimeType:'video/mp4',buffer:bytes});
   await page.waitForFunction(()=>document.body.innerText.includes('jy-qa-video'),{},{timeout:20000});
-  const fs=await storedFiles();assert.ok(fs.some(f=>/jy-qa-video\.mp4$/i.test(f.path)),'No se encontró video guardado');return {bytes:bytes.length};
+  const file=await waitStored('jy-qa-video.mp4');assert.equal(file.size,bytes.length);return {bytes:bytes.length};
+ });
+ await check('Reordenar galería y comprobar el JSON guardado',async()=>{
+  await openEntry('Servicios','Mantención de césped');
+  const before=(await readStoredJson('cesped.json')).gallery.map(x=>x.file);
+  await page.getByRole('button',{name:'Move Down',exact:true}).first().click();
+  await save();await openEntry('Servicios','Mantención de césped');
+  const expected=[before[1],before[0],...before.slice(2)];
+  assert.deepEqual((await readStoredJson('cesped.json')).gallery.map(x=>x.file),expected);return expected;
+ });
+ await check('Eliminar elemento de galería sin borrar archivo original',async()=>{
+  await openEntry('Servicios','Mantención de césped');
+  const before=(await readStoredJson('cesped.json')).gallery;
+  await page.getByRole('button',{name:'Remove',exact:true}).first().click();
+  const confirm=page.getByRole('dialog').getByRole('button',{name:/^(Remove|Delete|Eliminar)$/i}).last();
+  if(await confirm.isVisible().catch(()=>false))await confirm.click();
+  await save();await openEntry('Servicios','Mantención de césped');
+  assert.deepEqual((await readStoredJson('cesped.json')).gallery,before.slice(1));
+  assert.ok((await storedFiles()).some(x=>x.path.endsWith(before[0].file)));return 'Elemento eliminado; archivo original conservado';
+ });
+ await check('Editar reseña existente sin publicar ni enviar correos',async()=>{
+  await openEntry('Página web','Reseñas publicadas');
+  const before=await readStoredJson('reviews.json');
+  const quote=before.items[0].quote;const field=await fieldWithValue(quote);
+  await field.fill('QA: opinión editada en el entorno aislado.');await save();
+  await openEntry('Página web','Reseñas publicadas');
+  assert.equal((await readStoredJson('reviews.json')).items[0].quote,'QA: opinión editada en el entorno aislado.');
+  return 'Reseña persistida localmente';
  });
  await check('Aislamiento de cambios frente a página pública',async()=>{
   const response=await page.request.get(base+'/cms-demo/content/home.json');assert.equal((await response.json()).subtitle,'Jardinería profesional en el Maule.');
@@ -134,7 +182,7 @@ try{
   assert.equal(blocked.length,0,'Se detectó intento de escritura externa');return 'Contenido original intacto; sesión independiente sin cambios';
  });
  await check('Inicio del editor en móvil 390×844',async()=>{
-  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{const p=await mobile.newPage();await start(p);await p.screenshot({path:'qa-sveltia/mobile.png'});assert.ok(await p.getByText('Portada e introducción',{exact:true}).first().isVisible());}finally{await mobile.close();}return 'Colección inicial visible en móvil';
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});try{const p=await mobile.newPage();await start(p);await dismiss(p);let entry=p.getByText('Portada e introducción',{exact:true}).first();if(!await entry.isVisible()){await p.getByText('Página web',{exact:true}).first().click();}await entry.waitFor({timeout:20000});await entry.click();await p.locator('input:visible').first().waitFor();await p.waitForFunction(()=>[...document.querySelectorAll('input')].some(e=>e.value==='Jardinería profesional en el Maule.'));await p.screenshot({path:'qa-sveltia/mobile.png'});}finally{await mobile.close();}return 'Colección inicial visible en móvil';
  });
 }finally{
  await shot('final');
