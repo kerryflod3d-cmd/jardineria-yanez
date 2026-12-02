@@ -1,0 +1,53 @@
+name: JY-04C Procesamiento multimedia
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/cms-media*'
+      - 'src/lib/cms-snapshot.mjs'
+      - 'src/pages/cms-preview.astro'
+      - '.github/workflows/cms-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+      - run: npm ci
+      - name: Crear archivos de prueba aislados
+        run: |
+          ffmpeg -version
+          ffmpeg -v error -nostdin -y -f lavfi -i testsrc2=size=2000x1800:rate=1 -frames:v 1 -q:v 2 public/media/qa-new-photo.jpg
+          ffmpeg -v error -nostdin -y -f lavfi -i testsrc2=size=1280x720:rate=24 -f lavfi -i sine=frequency=440:sample_rate=44100 -t 3 -c:v libx264 -preset fast -pix_fmt yuv420p -c:a aac public/media/qa-new-video.mp4
+          node tools/cms-media-fixture.mjs
+          node tools/validate-cms-content.mjs
+          sha256sum public/media/qa-new-photo.jpg public/media/qa-new-video.mp4 > /tmp/jy-originals.sha
+      - name: Procesar nuevas cargas sin modificar originales
+        run: |
+          node tools/cms-media-process.mjs /media/qa-new-photo.jpg /media/qa-new-video.mp4
+          sha256sum -c /tmp/jy-originals.sha
+          npm run build
+      - name: Instalar navegador
+        run: |
+          npm install --prefix /tmp/jy-qa --no-save playwright@1.56.1
+          /tmp/jy-qa/node_modules/.bin/playwright install --with-deps chromium
+      - name: Comprobar variantes reales en Astro
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory dist >/tmp/jy-media.log 2>&1 &
+          for attempt in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4321/cms-preview/ >/dev/null && break; sleep 1; done
+          node tools/cms-media-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jy-cms-media
+          path: |
+            qa-cms-media/
+            public/cms-generated/manifest.json
+          retention-days: 7
