@@ -1,0 +1,147 @@
+locale: es
+
+backend:
+  name: github
+  repo: kerryflod3d-cmd/jardineria-yanez-content
+  branch: main
+  auth_type: additions
+  base_url: https://sveltia-cms-additions.kerryflod3d.workers.dev
+
+site_url: https://jardineria-yanez.vercel.app
+display_url: https://jardineria-yanez.vercel.app
+
+media_folder: media
+public_folder: /media
+
+collections:
+  - name: general
+    label: Pagina web
+    format: json
+    editor:
+      preview: false
+    files:
+      - name: home
+        label: Inicio
+        file: content/home.json
+        fields:
+          - {label: Titulo principal, name: headline1, widget: string}
+          - {label: Segundo titulo, name: headline2, widget: string}
+          - {label: Subtitulo, name: subtitle, widget: string}
+          - {label: Imagen principal, name: hero, widget: image}
+          - {label: Titulo de introduccion, name: introTitle, widget: string}
+          - {label: Texto de introduccion, name: introText, widget: text}
+          - {label: Primera fotografia, name: introImage1, widget: image}
+          - {label: Segunda fotografia, name: introImage2, widget: image}
+          - {label: Imagen de cierre, name: closingImage, widget: image}
+      - name: contact
+        label: Contacto y cobertura
+        file: content/contact.json
+        fields:
+          - {label: Telefono, name: phone, widget: string}
+          - {label: Correo, name: email, widget: string}
+          - {label: Instagram, name: instagram, widget: string}
+          - label: Localidades
+            name: coverage
+            widget: select
+            multiple: true
+            options: [Retiro, Parral, Linares, Longaví, Copihue, Miraflores]
+      - name: reviews
+        label: Testimonios
+        file: content/reviews.json
+        fields:
+          - label: Resenas
+            name: items
+            widget: list
+            required: false
+            max: 100
+            fields:
+              - {label: Cliente, name: name, widget: string}
+              - {label: Servicio, name: service, widget: string}
+              - {label: Comentario, name: quote, widget: text}
+              - {label: Estrellas, name: rating, widget: number, value_type: int, min: 1, max: 5}
+  - name: services
+    label: Servicios
+    format: json
+    editor:
+      preview: false
+    files:
+      - name: cesped
+        label: Mantenimiento de cesped
+        file: content/cesped.json
+        fields:
+          - {label: Nombre, name: title, widget: string}
+          - {label: Descripcion, name: description, widget: text}
+          - {label: Portada, name: cover, widget: image}
+          - label: Galeria multimedia
+            name: gallery
+            widget: list
+            min: 1
+            max: 80
+            fields:
+              - {label: Tipo, name: kind, widget: select, options: [image, video]}
+              - {label: Archivo, name: file, widget: file}
+              - {label: Descripcion del archivo, name: alt, widget: string}
+      - name: poda
+        label: Poda ornamental
+        file: content/poda.json
+        fields:
+          - {label: Nombre, name: title, widget: string}
+          - {label: Descripcion, name: description, widget: text}
+          - {label: Portada, name: cover, widget: image}
+          - label: Galeria multimedia
+            name: gallery
+            widget: list
+            min: 1
+            max: 80
+            fields:
+              - {label: Tipo, name: kind, widget: select, options: [image, video]}
+              - {label: Archivo, name: file, widget: file}
+              - {label: Descripcion del archivo, name: alt, widget: string}
+      - name: retiro
+        label: Retiro de residuos
+        file: content/retiro.json
+        fields:
+          - {label: Nombre, name: title, widget: string}
+          - {label: Descripcion, name: description, widget: text}
+          - {label: Portada, name: cover, widget: image}
+          - label: Galeria multimedia
+            name: gallery
+            widget: list
+            min: 1
+            max: 80
+            fields:
+              - {label: Tipo, name: kind, widget: select, options: [image, video]}
+              - {label: Archivo, name: file, widget: file}
+              - {label: Descripcion del archivo, name: alt, widget: string}
+      - name: arboles
+        label: Tala y despeje
+        file: content/arboles.json
+        fields:
+          - {label: Nombre, name: title, widget: string}
+          - {label: Descripcion, name: description, widget: text}
+          - {label: Portada, name: cover, widget: image}
+          - label: Galeria multimedia
+            name: gallery
+            widget: list
+            min: 1
+            max: 80
+            fields:
+              - {label: Tipo, name: kind, widget: select, options: [image, video]}
+              - {label: Archivo, name: file, widget: file}
+              - {label: Descripcion del archivo, name: alt, widget: string}
+      - name: ligustrinas
+        label: Perfilado de ligustrinas
+        file: content/ligustrinas.json
+        fields:
+          - {label: Nombre, name: title, widget: string}
+          - {label: Descripcion, name: description, widget: text}
+          - {label: Portada, name: cover, widget: image}
+          - label: Galeria multimedia
+            name: gallery
+            widget: list
+            min: 1
+            max: 80
+            fields:
+              - {label: Tipo, name: kind, widget: select, options: [image, video]}
+              - {label: Archivo, name: file, widget: file}
+              - {label: Descripcion del archivo, name: alt, widget: string}
