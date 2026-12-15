@@ -2,7 +2,7 @@ locale: es
 
 backend:
   name: github
-  repo: kerryflod3d-cmd/jardineria-yanez-content
+  repo: kerryflod3d-cmd/jardineria-yanez
   branch: main
   auth_type: additions
   base_url: https://sveltia-cms-additions.kerryflod3d.workers.dev
@@ -10,7 +10,7 @@ backend:
 site_url: https://jardineria-yanez.vercel.app
 display_url: https://jardineria-yanez.vercel.app
 
-media_folder: media
+media_folder: public/media
 public_folder: /media
 
 collections:
@@ -22,7 +22,7 @@ collections:
     files:
       - name: home
         label: Inicio
-        file: content/home.json
+        file: public/cms-demo/content/home.json
         fields:
           - {label: Titulo principal, name: headline1, widget: string}
           - {label: Segundo titulo, name: headline2, widget: string}
@@ -35,7 +35,7 @@ collections:
           - {label: Imagen de cierre, name: closingImage, widget: image}
       - name: contact
         label: Contacto y cobertura
-        file: content/contact.json
+        file: public/cms-demo/content/contact.json
         fields:
           - {label: Telefono, name: phone, widget: string}
           - {label: Correo, name: email, widget: string}
@@ -47,7 +47,7 @@ collections:
             options: [Retiro, Parral, Linares, Longaví, Copihue, Miraflores]
       - name: reviews
         label: Testimonios
-        file: content/reviews.json
+        file: public/cms-demo/content/reviews.json
         fields:
           - label: Resenas
             name: items
@@ -67,7 +67,7 @@ collections:
     files:
       - name: cesped
         label: Mantenimiento de cesped
-        file: content/cesped.json
+        file: public/cms-demo/content/cesped.json
         fields:
           - {label: Nombre, name: title, widget: string}
           - {label: Descripcion, name: description, widget: text}
@@ -83,7 +83,7 @@ collections:
               - {label: Descripcion del archivo, name: alt, widget: string}
       - name: poda
         label: Poda ornamental
-        file: content/poda.json
+        file: public/cms-demo/content/poda.json
         fields:
           - {label: Nombre, name: title, widget: string}
           - {label: Descripcion, name: description, widget: text}
@@ -99,7 +99,7 @@ collections:
               - {label: Descripcion del archivo, name: alt, widget: string}
       - name: retiro
         label: Retiro de residuos
-        file: content/retiro.json
+        file: public/cms-demo/content/retiro.json
         fields:
           - {label: Nombre, name: title, widget: string}
           - {label: Descripcion, name: description, widget: text}
@@ -115,7 +115,7 @@ collections:
               - {label: Descripcion del archivo, name: alt, widget: string}
       - name: arboles
         label: Tala y despeje
-        file: content/arboles.json
+        file: public/cms-demo/content/arboles.json
         fields:
           - {label: Nombre, name: title, widget: string}
           - {label: Descripcion, name: description, widget: text}
@@ -131,7 +131,7 @@ collections:
               - {label: Descripcion del archivo, name: alt, widget: string}
       - name: ligustrinas
         label: Perfilado de ligustrinas
-        file: content/ligustrinas.json
+        file: public/cms-demo/content/ligustrinas.json
         fields:
           - {label: Nombre, name: title, widget: string}
           - {label: Descripcion, name: description, widget: text}
